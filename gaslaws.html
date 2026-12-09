@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gas Laws - VX Simulator</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Geist+Mono:wght@400;500&family=STIX+Two+Text:ital,wght@1,400;1,500&family=Cairo:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="static/css/styles.css">
+    
+    <link rel="stylesheet" href="static/css/gaslaws.css">
+
+    
+    <link rel="stylesheet" href="static/css/theme.css">
+    
+    <link rel="icon" type="image/svg+xml" href="static/assets/logo.svg">
+    <script>
+        // Apply the saved language and light/dark mode before first paint (no flash).
+        // Text is translated by i18n.js; the mode button is wired in script.js.
+        try {
+            if (localStorage.getItem('vx-lang') === 'ar') {
+                document.documentElement.lang = 'ar';
+                document.documentElement.dir = 'rtl';          // Arabic: mirrored layout
+                document.documentElement.classList.add('lang-ar');
+            }
+            document.documentElement.setAttribute('data-mode', localStorage.getItem('vx-mode') === 'dark' ? 'dark' : 'light');
+        } catch (e) {}
+    </script>
+<style>#labTutor,#thAskTutor{display:none!important}</style>
+</head>
+<body data-theme="dark" class="sim-page sim-gaslaws">
+    
+    <div class="loading-screen" id="loadingScreen">
+        <div class="loader"></div>
+        <div class="loading-text">Preparing gas laws experiment&hellip;</div>
+    </div>
+
+
+    
+
+    
+    <!-- Lab page: header + the simulation (its canvas and controls come from the page template) -->
+    <div class="lab-app">
+        <header class="lab-head">
+            <a href="lab.html" class="pill-btn lab-back"><i class="fa-solid fa-arrow-left"></i> <span>The Lab</span></a>
+            <div class="lab-titles">
+                <h1 class="lab-title">Gas Laws</h1>
+                <div class="lab-tags">
+                    <span class="tag-mono"><span>Chemistry</span> · <span>Thermodynamics</span></span>
+                    <span class="tag-level"><span>Intermediate</span></span>
+                </div>
+            </div>
+            <div class="lab-actions">
+                <button class="pill-btn" id="langToggle" type="button" data-i18n-skip aria-label="Switch language">
+                    <i class="fa-solid fa-globe"></i>
+                    <span class="lang-label">عربي</span>
+                </button>
+                <button class="pill-btn mode-toggle" id="modeToggle" type="button" data-i18n-skip aria-label="Switch to dark mode" title="Switch to dark mode"><i class="fa-solid fa-moon"></i></button>
+                <button class="pill-btn" id="labReset" type="button"><i class="fa-solid fa-rotate-left"></i> <span>Reset</span></button>
+                <button class="pill-btn" id="labShare" type="button"><i class="fa-solid fa-link"></i> <span>Share</span></button>
+            </div>
+        </header>
+    
+
+    
+<div class="sim-container">
+    <div class="canvas-section">
+        <div class="canvas-header">
+            <span class="engine-title">Gas Laws Visualizer <span class="formula">(PV = nRT)</span></span>
+        </div>
+        <div class="canvas-wrapper gas-layout">
+            <div class="gas-stage">
+                <canvas id="canvas"></canvas>
+            </div>
+            <div class="gas-info-panel" id="gasInfoPanel">
+                <div class="info-item">
+                    <span class="info-label">Pressure <span class="formula">(P)</span></span>
+                    <span class="info-value" id="pressureValue">101.3 kPa</span>
+                </div>
+                <div class="info-item">
+                    <span class="info-label">Volume <span class="formula">(V)</span></span>
+                    <span class="info-value" id="volumeValue">22.4 L</span>
+                </div>
+                <div class="info-item">
+                    <span class="info-label">Temperature <span class="formula">(T)</span></span>
+                    <span class="info-value" id="temperatureValue">273 K</span>
+                </div>
+                <div class="info-item">
+                    <span class="info-label">Moles <span class="formula">(n)</span></span>
+                    <span class="info-value" id="molesValue">1.0 mol</span>
+                </div>
+                <div class="info-item highlight">
+                    <span class="info-label">Avg Speed</span>
+                    <span class="info-value" id="speedValue">450 m/s</span>
+                </div>
+                <p class="gas-hint"><i class="fa-solid fa-hand-pointer"></i> <span>Drag the container edges to change the volume.</span></p>
+            </div>
+        </div>
+    </div>
+
+    <div class="controls-section">
+        <h3 style="color: var(--text); margin-bottom: 1.5rem; font-size: 1.1rem;">Controls</h3>
+
+        <div class="control-group">
+            <label>Gas Model</label>
+            <div class="model-buttons">
+                <button class="btn-model active" data-model="ideal" id="idealBtn">
+                    <i class="fa-solid fa-atom"></i> Ideal Gas
+                </button>
+                <button class="btn-model" data-model="vanderwaals" id="vanderwaalsBtn">
+                    <i class="fa-solid fa-flask"></i> Van der Waals
+                </button>
+            </div>
+        </div>
+
+        <div class="control-group">
+            <label>Gas Type</label>
+            <div class="gas-type-buttons">
+                <button class="btn-gas active" data-gas="helium">He</button>
+                <button class="btn-gas" data-gas="nitrogen">N₂</button>
+                <button class="btn-gas" data-gas="oxygen">O₂</button>
+                <button class="btn-gas" data-gas="co2">CO₂</button>
+                <button class="btn-gas" data-gas="argon">Ar</button>
+                <button class="btn-gas" data-gas="hydrogen">H₂</button>
+            </div>
+        </div>
+
+        <div class="control-group">
+            <label>Temperature (K)</label>
+            <div class="slider-container">
+                <input type="range" id="temperatureSlider" min="50" max="1000" value="273" step="1">
+            </div>
+            <div class="value-display temperature-display">
+                <i class="fa-solid fa-temperature-half"></i>
+                <span id="tempDisplay">273 K</span>
+                <span class="temp-celsius" id="celsiusDisplay">0°C</span>
+            </div>
+        </div>
+
+        <div class="control-group">
+            <label>Volume (L) - Drag Container Walls</label>
+            <div class="slider-container">
+                <input type="range" id="volumeSlider" min="5" max="50" value="22.4" step="0.1">
+            </div>
+            <div class="value-display">
+                <i class="fa-solid fa-cube"></i>
+                <span id="volumeDisplay">22.4 L</span>
+            </div>
+        </div>
+
+        <div class="control-group">
+            <label>Number of Moles (n)</label>
+            <div class="slider-container">
+                <input type="range" id="molesSlider" min="0.1" max="5" value="1" step="0.1">
+            </div>
+            <div class="value-display">
+                <i class="fa-solid fa-vial"></i>
+                <span id="molesDisplay">1.0 mol</span>
+            </div>
+        </div>
+
+        <div class="control-group">
+            <label>Particle Count</label>
+            <div class="slider-container">
+                <input type="range" id="particleSlider" min="10" max="200" value="50" step="10">
+            </div>
+            <div class="value-display">
+                <i class="fa-solid fa-circle"></i>
+                <span id="particleDisplay">50</span>
+            </div>
+        </div>
+
+        <div class="control-group checkbox-group">
+            <label class="checkbox-label">
+                <input type="checkbox" id="showVectors" checked>
+                <span>Show Velocity Vectors</span>
+            </label>
+            <label class="checkbox-label">
+                <input type="checkbox" id="showTrails">
+                <span>Show Particle Trails</span>
+            </label>
+            <label class="checkbox-label">
+                <input type="checkbox" id="showDistribution" checked>
+                <span>Show Speed Distribution</span>
+            </label>
+            <label class="checkbox-label">
+                <input type="checkbox" id="showCollisions">
+                <span>Show Collision Effects</span>
+            </label>
+            <label class="checkbox-label">
+                <input type="checkbox" id="colorBySpeed" checked>
+                <span>Color by Speed</span>
+            </label>
+        </div>
+
+        <div class="action-buttons">
+            <button class="btn btn-action" id="playPauseBtn">
+                <i class="fa-solid fa-pause"></i> Pause Simulation
+            </button>
+            <button class="btn btn-action" id="heatBtn">
+                <i class="fa-solid fa-fire"></i> Heat Gas
+            </button>
+            <button class="btn btn-action" id="coolBtn">
+                <i class="fa-solid fa-snowflake"></i> Cool Gas
+            </button>
+            <button class="btn btn-secondary" id="resetBtn">
+                <i class="fa-solid fa-rotate-right"></i> Reset
+            </button>
+        </div>
+
+        <div class="stats-section">
+            <h4>Gas Properties</h4>
+            <div class="stat-item">
+                <span class="stat-label">
+                    <i class="fa-solid fa-compress"></i>
+                    Pressure (P)
+                </span>
+                <span class="stat-value" id="pressureStat">101.3 kPa</span>
+            </div>
+            <div class="stat-item">
+                <span class="stat-label">
+                    <i class="fa-solid fa-weight-hanging"></i>
+                    Density (ρ)
+                </span>
+                <span class="stat-value" id="densityStat">1.29 kg/m³</span>
+            </div>
+            <div class="stat-item">
+                <span class="stat-label">
+                    <i class="fa-solid fa-gauge-high"></i>
+                    RMS Speed (v_rms)
+                </span>
+                <span class="stat-value" id="rmsSpeedStat">450 m/s</span>
+            </div>
+            <div class="stat-item">
+                <span class="stat-label">
+                    <i class="fa-solid fa-bolt"></i>
+                    Kinetic Energy
+                </span>
+                <span class="stat-value" id="kineticEnergyStat">3.40 kJ</span>
+            </div>
+            <div class="stat-item">
+                <span class="stat-label">
+                    <i class="fa-solid fa-arrows-alt"></i>
+                    Mean Free Path
+                </span>
+                <span class="stat-value" id="meanFreePathStat">68 nm</span>
+            </div>
+            <div class="stat-item">
+                <span class="stat-label">
+                    <i class="fa-solid fa-chart-line"></i>
+                    Collision Rate
+                </span>
+                <span class="stat-value" id="collisionRateStat">6.6 × 10⁹ /s</span>
+            </div>
+        </div>
+
+        <div class="info-box">
+            <h4><i class="fa-solid fa-book"></i> Gas Laws</h4>
+            <p><strong>Ideal Gas Law:</strong></p>
+            <p class="formula">PV = nRT</p>
+            <p><strong>Van der Waals:</strong></p>
+            <p class="formula">(P + a(n/V)²)(V − nb) = nRT</p>
+            <p><strong>RMS Speed:</strong></p>
+            <p class="formula">v<sub>rms</sub> = √(3RT/M)</p>
+            <p class="tip"><strong>Tip:</strong> Drag the container walls to change volume!</p>
+        </div>
+
+        <div class="preset-buttons">
+            <button class="btn btn-secondary" id="preset1">
+                <i class="fa-solid fa-snowflake"></i> Low Temp (100K)
+            </button>
+            <button class="btn btn-secondary" id="preset2">
+                <i class="fa-solid fa-house"></i> Room Temp (298K)
+            </button>
+            <button class="btn btn-secondary" id="preset3">
+                <i class="fa-solid fa-fire"></i> High Temp (600K)
+            </button>
+            <button class="btn btn-secondary" id="preset4">
+                <i class="fa-solid fa-compress"></i> Compress Gas
+            </button>
+            <button class="btn btn-secondary" id="preset5">
+                <i class="fa-solid fa-expand"></i> Expand Gas
+            </button>
+            <button class="btn btn-secondary" id="preset6">
+                <i class="fa-solid fa-flask-vial"></i> Real Gas Demo
+            </button>
+        </div>
+    </div>
+</div>
+
+
+    
+    </div>
+    
+
+<div id="labSideSource" hidden>
+    <aside class="lab-side" id="labSide" data-slug="gaslaws">
+        <div class="lab-tabs" role="tablist" aria-label="Lab panels">
+            <button class="lab-tab" role="tab" id="tabControls" aria-selected="true" aria-controls="panelControls" type="button">Controls</button>
+            <button class="lab-tab" role="tab" id="tabNotebook" aria-selected="false" aria-controls="panelNotebook" type="button" tabindex="-1">Notebook</button>
+            <button class="lab-tab" role="tab" id="tabTheory" aria-selected="false" aria-controls="panelTheory" type="button" tabindex="-1">Theory</button>
+        </div>
+
+        <div class="lab-panel" id="panelControls" role="tabpanel" aria-labelledby="tabControls"></div>
+
+        <div class="lab-panel" id="panelNotebook" role="tabpanel" aria-labelledby="tabNotebook" hidden>
+            <section class="nb-block">
+                <p class="mono-label"><span>01</span> · <span>Hypothesis</span></p>
+                <label class="nb-q" for="nbHypothesis">Predict the pressure before you change the volume.</label>
+                <div class="nb-hyp">
+                    <input id="nbHypothesis" type="text" maxlength="120" placeholder="Write your prediction…" autocomplete="off">
+                    <span class="nb-unit formula">kPa</span>
+                </div>
+                <p class="nb-hint mono-small">Write a prediction before you record a trial.</p>
+            </section>
+
+            <section class="nb-block">
+                <div class="nb-row">
+                    <p class="mono-label"><span>02</span> · <span>Trials</span></p>
+                    <div class="nb-buttons">
+                        <button class="pill-btn pill-primary" id="nbRecord" type="button"><i class="fa-solid fa-plus"></i> <span>Record trial</span></button>
+                        <button class="pill-btn" id="nbClear" type="button">Clear</button>
+                    </div>
+                </div>
+                <div class="nb-table-wrap">
+                    <table class="nb-table" id="nbTable"><thead></thead><tbody></tbody></table>
+                </div>
+                <p class="nb-empty mono-small" id="nbEmpty">No trials yet. Set the controls, run the experiment, then record a trial.</p>
+            </section>
+
+            <section class="nb-block">
+                <p class="mono-label"><span>03</span> · <span>Conclusion</span></p>
+                <label class="nb-q" for="nbConclusion">What did changing one variable do to the result?</label>
+                <textarea id="nbConclusion" rows="4" maxlength="1200" placeholder="Write your conclusion…"></textarea>
+                <p class="nb-hint mono-small">Your notebook is saved on this device.</p>
+            </section>
+        </div>
+
+        <div class="lab-panel" id="panelTheory" role="tabpanel" aria-labelledby="tabTheory" hidden>
+            <section class="nb-block">
+                <p class="mono-label">Governing law</p>
+                <div class="th-laws">
+                    <div class="th-law formula">PV = nRT</div><div class="th-law formula">P₁V₁ = P₂V₂</div>
+                </div>
+                <p class="th-text">An ideal gas obeys PV = nRT. Pressure comes from the particles colliding with the walls of the container.</p><p class="th-text">Holding one variable constant gives Boyle&#39;s law, Charles&#39;s law and Gay-Lussac&#39;s law. Real gases depart from the ideal model at high pressure and low temperature.</p>
+            </section>
+            <section class="nb-block">
+                <p class="mono-label">Variables</p>
+                <ul class="th-vars">
+                    <li><span class="th-sym formula">T</span><span>Temperature</span></li><li><span class="th-sym formula">V</span><span>Volume</span></li><li><span class="th-sym formula">n</span><span>Amount of gas</span></li>
+                </ul>
+            </section>
+            <section class="nb-block">
+                <p class="mono-label">Try this</p>
+                <ol class="th-try">
+                    <li>Halve the volume at constant temperature and check that the pressure doubles.</li><li>Switch to the Van der Waals model and compare it with the ideal gas.</li>
+                </ol>
+                <button class="pill-btn th-ask" id="thAskTutor" type="button"><i class="fa-solid fa-wand-magic-sparkles"></i> <span>Ask the AI tutor to explain</span></button>
+            </section>
+        </div>
+    </aside>
+</div>
+    <div class="toast" id="labToast" role="status" aria-live="polite"></div>
+    
+
+    
+
+    
+    <!-- AI Lab Tutor (simulation pages only) -->
+    <div class="tutor" id="labTutor" data-lab-name="Gas Laws" data-lab-slug="gaslaws">
+        <button class="tutor-fab" id="tutorFab" type="button" aria-expanded="false" aria-controls="tutorPanel" title="AI Lab Tutor">
+            <i class="fa-solid fa-wand-magic-sparkles"></i>
+            <span>AI Lab Tutor</span>
+        </button>
+
+        <section class="tutor-panel" id="tutorPanel" role="dialog" aria-label="AI Lab Tutor" aria-hidden="true" inert>
+            <header class="tutor-header">
+                <div class="tutor-avatar"><i class="fa-solid fa-wand-magic-sparkles"></i></div>
+                <div class="tutor-heading">
+                    <span class="tutor-title">AI Lab Tutor</span>
+                    <span class="tutor-lab"><i class="fa-solid fa-wind"></i> <span>Gas Laws</span></span>
+                </div>
+                <button class="tutor-close" id="tutorClose" type="button" aria-label="Close" title="Close">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </header>
+
+            <div class="tutor-chips">
+                <span class="tutor-chips-label">Quick questions</span>
+                <div class="tutor-chip-row">
+                    <button class="tutor-chip" type="button">Explain the main law of this experiment</button>
+                    <button class="tutor-chip" type="button">What happens when I change the variables?</button>
+                    <button class="tutor-chip" type="button">Real-world applications of this experiment</button>
+                </div>
+            </div>
+
+            <div class="tutor-body" id="tutorBody">
+                <div class="tutor-msg tutor-msg-bot tutor-welcome">Hi! I'm your AI Lab Tutor. Ask me about the science and equations behind this experiment — I can see the values currently set on your controls.</div>
+                <div class="tutor-log" id="tutorLog" data-i18n-skip aria-live="polite"></div>
+            </div>
+
+            <form class="tutor-input" id="tutorForm" autocomplete="off">
+                <textarea id="tutorInput" rows="1" maxlength="800" placeholder="Ask about this experiment…" aria-label="Ask about this experiment…"></textarea>
+                <button type="submit" class="tutor-send" id="tutorSend" aria-label="Send" title="Send">
+                    <i class="fa-solid fa-paper-plane"></i>
+                </button>
+            </form>
+            <p class="tutor-note">Answers are AI-generated — check important results against your textbook.</p>
+        </section>
+    </div>
+    
+
+    <script src="static/js/script.js"></script>
+    
+    <!-- Runs before the simulation script: builds the lab layout around the existing canvas and controls -->
+    <script src="static/js/lab-shell.js"></script>
+    
+    <script src="static/js/i18n.js"></script>
+    
+    <script src="static/js/gaslaws.js"></script>
+
+    
+</body>
+</html>

@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Galvanic Cell - VX Simulator</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Geist+Mono:wght@400;500&family=STIX+Two+Text:ital,wght@1,400;1,500&family=Cairo:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="static/css/styles.css">
+    
+    <link rel="stylesheet" href="static/css/galvanic.css">
+
+    
+    <link rel="stylesheet" href="static/css/theme.css">
+    
+    <link rel="icon" type="image/svg+xml" href="static/assets/logo.svg">
+    <script>
+        // Apply the saved language and light/dark mode before first paint (no flash).
+        // Text is translated by i18n.js; the mode button is wired in script.js.
+        try {
+            if (localStorage.getItem('vx-lang') === 'ar') {
+                document.documentElement.lang = 'ar';
+                document.documentElement.dir = 'rtl';          // Arabic: mirrored layout
+                document.documentElement.classList.add('lang-ar');
+            }
+            document.documentElement.setAttribute('data-mode', localStorage.getItem('vx-mode') === 'dark' ? 'dark' : 'light');
+        } catch (e) {}
+    </script>
+<style>#labTutor,#thAskTutor{display:none!important}</style>
+</head>
+<body data-theme="dark" class="sim-page sim-galvanic">
+    
+    <div class="loading-screen" id="loadingScreen">
+        <div class="loader"></div>
+        <div class="loading-text">Preparing galvanic cell experiment&hellip;</div>
+    </div>
+
+
+    
+
+    
+    <!-- Lab page: header + the simulation (its canvas and controls come from the page template) -->
+    <div class="lab-app">
+        <header class="lab-head">
+            <a href="lab.html" class="pill-btn lab-back"><i class="fa-solid fa-arrow-left"></i> <span>The Lab</span></a>
+            <div class="lab-titles">
+                <h1 class="lab-title">Galvanic Cell</h1>
+                <div class="lab-tags">
+                    <span class="tag-mono"><span>Chemistry</span> · <span>Electrochemistry</span></span>
+                    <span class="tag-level"><span>Advanced</span></span>
+                </div>
+            </div>
+            <div class="lab-actions">
+                <button class="pill-btn" id="langToggle" type="button" data-i18n-skip aria-label="Switch language">
+                    <i class="fa-solid fa-globe"></i>
+                    <span class="lang-label">عربي</span>
+                </button>
+                <button class="pill-btn mode-toggle" id="modeToggle" type="button" data-i18n-skip aria-label="Switch to dark mode" title="Switch to dark mode"><i class="fa-solid fa-moon"></i></button>
+                <button class="pill-btn" id="labReset" type="button"><i class="fa-solid fa-rotate-left"></i> <span>Reset</span></button>
+                <button class="pill-btn" id="labShare" type="button"><i class="fa-solid fa-link"></i> <span>Share</span></button>
+            </div>
+        </header>
+    
+
+    
+<div class="sim-container">
+    <div class="canvas-section">
+        <div class="canvas-header">
+            <span class="engine-title">Galvanic Cell Simulator <span class="formula">(E°cell = E°cathode − E°anode)</span></span>
+        </div>
+        <div class="canvas-wrapper">
+            <div class="canvas-bg-pattern"></div>
+            <canvas id="canvas" aria-label="Two half-cells joined by a wire and a salt bridge"></canvas>
+        </div>
+        <div class="telemetry-strip" id="telemetryStrip">
+            <div class="telemetry-card">
+                <div class="telemetry-title">
+                    <span>Cell Voltage vs Time</span>
+                    <span class="formula">E(t)</span>
+                </div>
+                <canvas class="telemetry-canvas" id="voltGraph"></canvas>
+            </div>
+            <div class="telemetry-card">
+                <div class="telemetry-title">
+                    <span>Ion Concentrations vs Time</span>
+                    <span class="formula">[M<sup>z+</sup>]</span>
+                </div>
+                <canvas class="telemetry-canvas" id="concGraph"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <div class="controls-section">
+        <h3 style="color: var(--text); margin-bottom: 1.5rem; font-size: 1.1rem;">Controls</h3>
+
+        <div class="control-group">
+            <label for="leftMetal">Left Half-Cell</label>
+            <select id="leftMetal">
+                <option value="Mg">Magnesium (Mg²⁺/Mg, −2.37 V)</option>
+                <option value="Zn" selected>Zinc (Zn²⁺/Zn, −0.76 V)</option>
+                <option value="Fe">Iron (Fe²⁺/Fe, −0.44 V)</option>
+                <option value="Ni">Nickel (Ni²⁺/Ni, −0.25 V)</option>
+                <option value="Pb">Lead (Pb²⁺/Pb, −0.13 V)</option>
+                <option value="Cu">Copper (Cu²⁺/Cu, +0.34 V)</option>
+                <option value="Ag">Silver (Ag⁺/Ag, +0.80 V)</option>
+            </select>
+        </div>
+        <div class="control-group">
+            <label for="rightMetal">Right Half-Cell</label>
+            <select id="rightMetal">
+                <option value="Mg">Magnesium (Mg²⁺/Mg, −2.37 V)</option>
+                <option value="Zn">Zinc (Zn²⁺/Zn, −0.76 V)</option>
+                <option value="Fe">Iron (Fe²⁺/Fe, −0.44 V)</option>
+                <option value="Ni">Nickel (Ni²⁺/Ni, −0.25 V)</option>
+                <option value="Pb">Lead (Pb²⁺/Pb, −0.13 V)</option>
+                <option value="Cu" selected>Copper (Cu²⁺/Cu, +0.34 V)</option>
+                <option value="Ag">Silver (Ag⁺/Ag, +0.80 V)</option>
+            </select>
+        </div>
+        <div class="control-group">
+            <label for="leftConc">Left Solution Concentration (M)</label>
+            <div class="slider-container"><input type="range" id="leftConc" min="0.01" max="2" value="1" step="0.01"></div>
+            <div class="value-display"><i class="fa-solid fa-flask"></i><span id="leftConcDisplay">1.00 M</span></div>
+        </div>
+        <div class="control-group">
+            <label for="rightConc">Right Solution Concentration (M)</label>
+            <div class="slider-container"><input type="range" id="rightConc" min="0.01" max="2" value="1" step="0.01"></div>
+            <div class="value-display"><i class="fa-solid fa-flask"></i><span id="rightConcDisplay">1.00 M</span></div>
+        </div>
+        <div class="control-group">
+            <label for="speed">Time Speed</label>
+            <select id="speed">
+                <option value="60">1 second = 1 minute</option>
+                <option value="600">1 second = 10 minutes</option>
+                <option value="3600" selected>1 second = 1 hour</option>
+            </select>
+        </div>
+
+        <div class="control-group checkbox-group">
+            <label class="checkbox-label"><input type="checkbox" id="showParticles" checked><span>Show electrons and ions</span></label>
+            <label class="checkbox-label"><input type="checkbox" id="showGraphs" checked><span>Show Graphs</span></label>
+        </div>
+
+        <div class="control-group guess-group" id="guessGroup">
+            <label for="guessInput">Your predicted E°cell (V)</label>
+            <div class="guess-row">
+                <input type="number" id="guessInput" step="0.01" placeholder="E° = ?">
+                <button class="btn btn-secondary" id="checkBtn" type="button">Check</button>
+            </div>
+            <p class="guess-result" id="guessResult" aria-live="polite"></p>
+        </div>
+
+        <div class="btn-group">
+            <button class="btn btn-primary" id="startBtn" type="button"><i class="fa-solid fa-toggle-on"></i> Close the Switch</button>
+            <button class="btn btn-secondary" id="resetBtn" type="button"><i class="fa-solid fa-rotate-right"></i> Reset</button>
+        </div>
+
+        <div class="stats-section">
+            <h4>The Cell</h4>
+            <div class="stat-item"><span class="stat-label"><i class="fa-solid fa-bolt"></i> Standard cell potential (E°cell)</span><span class="stat-value" id="e0Stat">—</span></div>
+            <div class="stat-item"><span class="stat-label"><i class="fa-solid fa-gauge"></i> Cell voltage now (Nernst)</span><span class="stat-value" id="eStat">—</span></div>
+            <div class="stat-item"><span class="stat-label"><i class="fa-solid fa-minus"></i> Anode (oxidation)</span><span class="stat-value" id="anodeStat">—</span></div>
+            <div class="stat-item"><span class="stat-label"><i class="fa-solid fa-plus"></i> Cathode (reduction)</span><span class="stat-value" id="cathodeStat">—</span></div>
+            <div class="stat-item"><span class="stat-label"><i class="fa-solid fa-atom"></i> Electrons transferred (n)</span><span class="stat-value" id="nStat">—</span></div>
+        </div>
+        <div class="stats-section">
+            <h4>While It Runs</h4>
+            <div class="stat-item"><span class="stat-label"><i class="fa-solid fa-plug"></i> Current</span><span class="stat-value" id="iStat">0.0 mA</span></div>
+            <div class="stat-item"><span class="stat-label"><i class="fa-solid fa-clock"></i> Time running</span><span class="stat-value" id="timeStat">0 min</span></div>
+            <div class="stat-item"><span class="stat-label"><i class="fa-solid fa-car-battery"></i> Charge passed</span><span class="stat-value" id="qStat">0 C</span></div>
+            <div class="stat-item"><span class="stat-label"><i class="fa-solid fa-arrow-down"></i> Anode mass change</span><span class="stat-value" id="dmAStat">0.000 g</span></div>
+            <div class="stat-item"><span class="stat-label"><i class="fa-solid fa-arrow-up"></i> Cathode mass change</span><span class="stat-value" id="dmCStat">0.000 g</span></div>
+            <div class="stat-item"><span class="stat-label"><i class="fa-solid fa-layer-group"></i> Stage</span><span class="stat-value" id="stageStat">Switch open</span></div>
+        </div>
+
+        <div class="info-box">
+            <h4><i class="fa-solid fa-lightbulb"></i> How a galvanic cell works</h4>
+            <p class="formula tip-formula">E°cell = E°cathode − E°anode</p>
+            <p>The metal with the more negative E° is the anode. It is oxidised and loses mass.</p>
+            <p>Electrons flow through the wire from anode to cathode; ions flow through the salt bridge.</p>
+        </div>
+    </div>
+</div>
+
+
+    
+    </div>
+    
+
+<div id="labSideSource" hidden>
+    <aside class="lab-side" id="labSide" data-slug="galvanic">
+        <div class="lab-tabs" role="tablist" aria-label="Lab panels">
+            <button class="lab-tab" role="tab" id="tabControls" aria-selected="true" aria-controls="panelControls" type="button">Controls</button>
+            <button class="lab-tab" role="tab" id="tabNotebook" aria-selected="false" aria-controls="panelNotebook" type="button" tabindex="-1">Notebook</button>
+            <button class="lab-tab" role="tab" id="tabTheory" aria-selected="false" aria-controls="panelTheory" type="button" tabindex="-1">Theory</button>
+        </div>
+
+        <div class="lab-panel" id="panelControls" role="tabpanel" aria-labelledby="tabControls"></div>
+
+        <div class="lab-panel" id="panelNotebook" role="tabpanel" aria-labelledby="tabNotebook" hidden>
+            <section class="nb-block">
+                <p class="mono-label"><span>01</span> · <span>Hypothesis</span></p>
+                <label class="nb-q" for="nbHypothesis">Predict E°cell before you build the cell.</label>
+                <div class="nb-hyp">
+                    <input id="nbHypothesis" type="text" maxlength="120" placeholder="Write your prediction…" autocomplete="off">
+                    <span class="nb-unit formula">V</span>
+                </div>
+                <p class="nb-hint mono-small">Write a prediction before you record a trial.</p>
+            </section>
+
+            <section class="nb-block">
+                <div class="nb-row">
+                    <p class="mono-label"><span>02</span> · <span>Trials</span></p>
+                    <div class="nb-buttons">
+                        <button class="pill-btn pill-primary" id="nbRecord" type="button"><i class="fa-solid fa-plus"></i> <span>Record trial</span></button>
+                        <button class="pill-btn" id="nbClear" type="button">Clear</button>
+                    </div>
+                </div>
+                <div class="nb-table-wrap">
+                    <table class="nb-table" id="nbTable"><thead></thead><tbody></tbody></table>
+                </div>
+                <p class="nb-empty mono-small" id="nbEmpty">No trials yet. Set the controls, run the experiment, then record a trial.</p>
+            </section>
+
+            <section class="nb-block">
+                <p class="mono-label"><span>03</span> · <span>Conclusion</span></p>
+                <label class="nb-q" for="nbConclusion">What did changing one variable do to the result?</label>
+                <textarea id="nbConclusion" rows="4" maxlength="1200" placeholder="Write your conclusion…"></textarea>
+                <p class="nb-hint mono-small">Your notebook is saved on this device.</p>
+            </section>
+        </div>
+
+        <div class="lab-panel" id="panelTheory" role="tabpanel" aria-labelledby="tabTheory" hidden>
+            <section class="nb-block">
+                <p class="mono-label">Governing law</p>
+                <div class="th-laws">
+                    <div class="th-law formula">E°cell = E°cathode − E°anode</div><div class="th-law formula">E = E° − (0.0592 / n) log Q</div><div class="th-law formula">m = Q M / (n F)</div>
+                </div>
+                <p class="th-text">A galvanic cell turns a spontaneous redox reaction into electricity. The metal with the lower (more negative) reduction potential is the anode: it is oxidised and dissolves. The other is the cathode: its ions are reduced and plate onto it.</p><p class="th-text">Electrons flow through the wire from the anode to the cathode. In the salt bridge, negative ions move towards the anode and positive ions towards the cathode, keeping both solutions neutral. As the cell runs, the concentrations change and the voltage slowly falls (Nernst equation).</p>
+            </section>
+            <section class="nb-block">
+                <p class="mono-label">Variables</p>
+                <ul class="th-vars">
+                    <li><span class="th-sym formula">E°</span><span>Standard reduction potential</span></li><li><span class="th-sym formula">n</span><span>Electrons transferred</span></li><li><span class="th-sym formula">Q</span><span>Reaction quotient</span></li><li><span class="th-sym formula">F</span><span>Faraday constant, 96 485 C/mol</span></li><li><span class="th-sym formula">M</span><span>Molar mass of the metal</span></li>
+                </ul>
+            </section>
+            <section class="nb-block">
+                <p class="mono-label">Try this</p>
+                <ol class="th-try">
+                    <li>Build the Daniell cell (Zn and Cu) and check that E°cell = 1.10 V.</li><li>Which pair of metals gives the largest voltage?</li><li>Run the cell and explain why the copper solution gets paler.</li>
+                </ol>
+                <button class="pill-btn th-ask" id="thAskTutor" type="button"><i class="fa-solid fa-wand-magic-sparkles"></i> <span>Ask the AI tutor to explain</span></button>
+            </section>
+        </div>
+    </aside>
+</div>
+    <div class="toast" id="labToast" role="status" aria-live="polite"></div>
+    
+
+    
+
+    
+    <!-- AI Lab Tutor (simulation pages only) -->
+    <div class="tutor" id="labTutor" data-lab-name="Galvanic Cell" data-lab-slug="galvanic">
+        <button class="tutor-fab" id="tutorFab" type="button" aria-expanded="false" aria-controls="tutorPanel" title="AI Lab Tutor">
+            <i class="fa-solid fa-wand-magic-sparkles"></i>
+            <span>AI Lab Tutor</span>
+        </button>
+
+        <section class="tutor-panel" id="tutorPanel" role="dialog" aria-label="AI Lab Tutor" aria-hidden="true" inert>
+            <header class="tutor-header">
+                <div class="tutor-avatar"><i class="fa-solid fa-wand-magic-sparkles"></i></div>
+                <div class="tutor-heading">
+                    <span class="tutor-title">AI Lab Tutor</span>
+                    <span class="tutor-lab"><i class="fa-solid fa-car-battery"></i> <span>Galvanic Cell</span></span>
+                </div>
+                <button class="tutor-close" id="tutorClose" type="button" aria-label="Close" title="Close">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </header>
+
+            <div class="tutor-chips">
+                <span class="tutor-chips-label">Quick questions</span>
+                <div class="tutor-chip-row">
+                    <button class="tutor-chip" type="button">Explain the main law of this experiment</button>
+                    <button class="tutor-chip" type="button">What happens when I change the variables?</button>
+                    <button class="tutor-chip" type="button">Real-world applications of this experiment</button>
+                </div>
+            </div>
+
+            <div class="tutor-body" id="tutorBody">
+                <div class="tutor-msg tutor-msg-bot tutor-welcome">Hi! I'm your AI Lab Tutor. Ask me about the science and equations behind this experiment — I can see the values currently set on your controls.</div>
+                <div class="tutor-log" id="tutorLog" data-i18n-skip aria-live="polite"></div>
+            </div>
+
+            <form class="tutor-input" id="tutorForm" autocomplete="off">
+                <textarea id="tutorInput" rows="1" maxlength="800" placeholder="Ask about this experiment…" aria-label="Ask about this experiment…"></textarea>
+                <button type="submit" class="tutor-send" id="tutorSend" aria-label="Send" title="Send">
+                    <i class="fa-solid fa-paper-plane"></i>
+                </button>
+            </form>
+            <p class="tutor-note">Answers are AI-generated — check important results against your textbook.</p>
+        </section>
+    </div>
+    
+
+    <script src="static/js/script.js"></script>
+    
+    <!-- Runs before the simulation script: builds the lab layout around the existing canvas and controls -->
+    <script src="static/js/lab-shell.js"></script>
+    
+    <script src="static/js/i18n.js"></script>
+    
+    <script src="static/js/galvanic.js"></script>
+
+    
+</body>
+</html>

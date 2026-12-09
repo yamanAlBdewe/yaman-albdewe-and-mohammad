@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ballistic Pendulum - VX Simulator</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Geist+Mono:wght@400;500&family=STIX+Two+Text:ital,wght@1,400;1,500&family=Cairo:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="static/css/styles.css">
+    
+    <link rel="stylesheet" href="static/css/ballistic.css">
+
+    
+    <link rel="stylesheet" href="static/css/theme.css">
+    
+    <link rel="icon" type="image/svg+xml" href="static/assets/logo.svg">
+    <script>
+        // Apply the saved language and light/dark mode before first paint (no flash).
+        // Text is translated by i18n.js; the mode button is wired in script.js.
+        try {
+            if (localStorage.getItem('vx-lang') === 'ar') {
+                document.documentElement.lang = 'ar';
+                document.documentElement.dir = 'rtl';          // Arabic: mirrored layout
+                document.documentElement.classList.add('lang-ar');
+            }
+            document.documentElement.setAttribute('data-mode', localStorage.getItem('vx-mode') === 'dark' ? 'dark' : 'light');
+        } catch (e) {}
+    </script>
+<style>#labTutor,#thAskTutor{display:none!important}</style>
+</head>
+<body data-theme="dark" class="sim-page sim-ballistic">
+    
+    <div class="loading-screen" id="loadingScreen">
+        <div class="loader"></div>
+        <div class="loading-text">Preparing ballistic pendulum experiment&hellip;</div>
+    </div>
+
+
+    
+
+    
+    <!-- Lab page: header + the simulation (its canvas and controls come from the page template) -->
+    <div class="lab-app">
+        <header class="lab-head">
+            <a href="lab.html" class="pill-btn lab-back"><i class="fa-solid fa-arrow-left"></i> <span>The Lab</span></a>
+            <div class="lab-titles">
+                <h1 class="lab-title">Ballistic Pendulum</h1>
+                <div class="lab-tags">
+                    <span class="tag-mono"><span>Physics</span> · <span>Mechanics</span></span>
+                    <span class="tag-level"><span>Advanced</span></span>
+                </div>
+            </div>
+            <div class="lab-actions">
+                <button class="pill-btn" id="langToggle" type="button" data-i18n-skip aria-label="Switch language">
+                    <i class="fa-solid fa-globe"></i>
+                    <span class="lang-label">عربي</span>
+                </button>
+                <button class="pill-btn mode-toggle" id="modeToggle" type="button" data-i18n-skip aria-label="Switch to dark mode" title="Switch to dark mode"><i class="fa-solid fa-moon"></i></button>
+                <button class="pill-btn" id="labReset" type="button"><i class="fa-solid fa-rotate-left"></i> <span>Reset</span></button>
+                <button class="pill-btn" id="labShare" type="button"><i class="fa-solid fa-link"></i> <span>Share</span></button>
+            </div>
+        </header>
+    
+
+    
+<div class="sim-container">
+    <div class="canvas-section">
+        <div class="canvas-header">
+            <span class="engine-title">Ballistic Pendulum Simulator <span class="formula">(v = (m + M)√(2gh) / m)</span></span>
+        </div>
+        <div class="canvas-wrapper">
+            <div class="canvas-bg-pattern"></div>
+            <canvas id="canvas" aria-label="A bullet is fired into a hanging wooden block"></canvas>
+        </div>
+        <div class="telemetry-strip" id="telemetryStrip">
+            <div class="telemetry-card">
+                <div class="telemetry-title">
+                    <span>Swing Angle</span>
+                    <span class="formula">θ(t)</span>
+                </div>
+                <canvas class="telemetry-canvas" id="angleGraph"></canvas>
+            </div>
+            <div class="telemetry-card">
+                <div class="telemetry-title">
+                    <span>Block Height</span>
+                    <span class="formula">h(t)</span>
+                </div>
+                <canvas class="telemetry-canvas" id="heightGraph"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <div class="controls-section">
+        <h3 style="color: var(--text); margin-bottom: 1.5rem; font-size: 1.1rem;">Controls</h3>
+
+        <div class="control-group">
+            <label for="bulletMass">Bullet Mass (g)</label>
+            <div class="slider-container">
+                <input type="range" id="bulletMass" min="5" max="30" value="10" step="1">
+            </div>
+            <div class="value-display">
+                <i class="fa-solid fa-circle-dot"></i>
+                <span id="bulletMassDisplay">10 g</span>
+            </div>
+        </div>
+
+        <div class="control-group">
+            <label for="blockMass">Block Mass (kg)</label>
+            <div class="slider-container">
+                <input type="range" id="blockMass" min="0.5" max="5" value="2" step="0.1">
+            </div>
+            <div class="value-display">
+                <i class="fa-solid fa-cube"></i>
+                <span id="blockMassDisplay">2.0 kg</span>
+            </div>
+        </div>
+
+        <div class="control-group" id="speedGroup">
+            <label for="bulletSpeed">Bullet Speed (m/s)</label>
+            <div class="slider-container">
+                <input type="range" id="bulletSpeed" min="50" max="400" value="300" step="10">
+            </div>
+            <div class="value-display">
+                <i class="fa-solid fa-gauge-high"></i>
+                <span id="bulletSpeedDisplay">300 m/s</span>
+            </div>
+        </div>
+
+        <div class="control-group">
+            <label for="stringLength">String Length (m)</label>
+            <div class="slider-container">
+                <input type="range" id="stringLength" min="0.5" max="2" value="1" step="0.1">
+            </div>
+            <div class="value-display">
+                <i class="fa-solid fa-ruler-vertical"></i>
+                <span id="stringLengthDisplay">1.0 m</span>
+            </div>
+        </div>
+
+        <div class="control-group">
+            <label for="gravity">Gravity</label>
+            <select id="gravity">
+                <option value="9.81">Earth (9.81 m/s²)</option>
+                <option value="1.62">Moon (1.62 m/s²)</option>
+                <option value="3.71">Mars (3.71 m/s²)</option>
+                <option value="24.79">Jupiter (24.79 m/s²)</option>
+            </select>
+        </div>
+
+        <div class="control-group checkbox-group">
+            <label class="checkbox-label">
+                <input type="checkbox" id="mysteryMode">
+                <span>Mystery bullet speed</span>
+            </label>
+            <label class="checkbox-label">
+                <input type="checkbox" id="slowMotion">
+                <span>Slow motion</span>
+            </label>
+            <label class="checkbox-label">
+                <input type="checkbox" id="showGraphs" checked>
+                <span>Show Graphs</span>
+            </label>
+        </div>
+
+        <div class="control-group guess-group" id="guessGroup" hidden>
+            <label for="guessInput">Your calculated bullet speed (m/s)</label>
+            <div class="guess-row">
+                <input type="number" id="guessInput" min="0" step="1" placeholder="v = ?">
+                <button class="btn btn-secondary" id="checkBtn" type="button">Check</button>
+            </div>
+            <p class="guess-result" id="guessResult" aria-live="polite">Fire, read h, then calculate v.</p>
+        </div>
+
+        <div class="btn-group">
+            <button class="btn btn-primary" id="startBtn" type="button">
+                <i class="fa-solid fa-crosshairs"></i> Fire
+            </button>
+            <button class="btn btn-secondary" id="resetBtn" type="button">
+                <i class="fa-solid fa-rotate-right"></i> Reset
+            </button>
+        </div>
+
+        <div class="stats-section">
+            <h4>The Collision</h4>
+            <div class="stat-item">
+                <span class="stat-label"><i class="fa-solid fa-arrow-right"></i> Momentum before <span class="formula">mv</span></span>
+                <span class="stat-value" id="pBeforeStat">—</span>
+            </div>
+            <div class="stat-item">
+                <span class="stat-label"><i class="fa-solid fa-arrows-left-right"></i> Momentum after <span class="formula">(m + M)V</span></span>
+                <span class="stat-value" id="pAfterStat">—</span>
+            </div>
+            <div class="stat-item">
+                <span class="stat-label"><i class="fa-solid fa-bolt"></i> Kinetic energy before</span>
+                <span class="stat-value" id="keBeforeStat">—</span>
+            </div>
+            <div class="stat-item">
+                <span class="stat-label"><i class="fa-solid fa-bolt"></i> Kinetic energy after</span>
+                <span class="stat-value" id="keAfterStat">—</span>
+            </div>
+            <div class="stat-item">
+                <span class="stat-label"><i class="fa-solid fa-fire"></i> Energy lost as heat</span>
+                <span class="stat-value" id="lostStat">—</span>
+            </div>
+        </div>
+
+        <div class="stats-section">
+            <h4>The Swing</h4>
+            <div class="stat-item">
+                <span class="stat-label"><i class="fa-solid fa-gauge"></i> Speed after collision (V)</span>
+                <span class="stat-value" id="vAfterStat">—</span>
+            </div>
+            <div class="stat-item">
+                <span class="stat-label"><i class="fa-solid fa-up-long"></i> Rise of the block (h)</span>
+                <span class="stat-value" id="heightStat">—</span>
+            </div>
+            <div class="stat-item">
+                <span class="stat-label"><i class="fa-solid fa-compass-drafting"></i> Maximum angle (θ)</span>
+                <span class="stat-value" id="angleStat">—</span>
+            </div>
+            <div class="stat-item">
+                <span class="stat-label"><i class="fa-solid fa-calculator"></i> Bullet speed from h</span>
+                <span class="stat-value" id="calcStat">—</span>
+            </div>
+            <div class="stat-item">
+                <span class="stat-label"><i class="fa-solid fa-layer-group"></i> Stage</span>
+                <span class="stat-value" id="stageStat">Ready to fire</span>
+            </div>
+        </div>
+
+        <div class="info-box">
+            <h4><i class="fa-solid fa-lightbulb"></i> How it works</h4>
+            <p class="formula tip-formula">mv = (m + M)V</p>
+            <p>In the collision, momentum is conserved.</p>
+            <p class="formula tip-formula">½(m + M)V² = (m + M)gh</p>
+            <p>In the swing, mechanical energy is conserved.</p>
+            <p>Measure h, find V, then find the bullet speed v.</p>
+        </div>
+    </div>
+</div>
+
+
+    
+    </div>
+    
+
+<div id="labSideSource" hidden>
+    <aside class="lab-side" id="labSide" data-slug="ballistic">
+        <div class="lab-tabs" role="tablist" aria-label="Lab panels">
+            <button class="lab-tab" role="tab" id="tabControls" aria-selected="true" aria-controls="panelControls" type="button">Controls</button>
+            <button class="lab-tab" role="tab" id="tabNotebook" aria-selected="false" aria-controls="panelNotebook" type="button" tabindex="-1">Notebook</button>
+            <button class="lab-tab" role="tab" id="tabTheory" aria-selected="false" aria-controls="panelTheory" type="button" tabindex="-1">Theory</button>
+        </div>
+
+        <div class="lab-panel" id="panelControls" role="tabpanel" aria-labelledby="tabControls"></div>
+
+        <div class="lab-panel" id="panelNotebook" role="tabpanel" aria-labelledby="tabNotebook" hidden>
+            <section class="nb-block">
+                <p class="mono-label"><span>01</span> · <span>Hypothesis</span></p>
+                <label class="nb-q" for="nbHypothesis">Predict how high the block will rise.</label>
+                <div class="nb-hyp">
+                    <input id="nbHypothesis" type="text" maxlength="120" placeholder="Write your prediction…" autocomplete="off">
+                    <span class="nb-unit formula">cm</span>
+                </div>
+                <p class="nb-hint mono-small">Write a prediction before you record a trial.</p>
+            </section>
+
+            <section class="nb-block">
+                <div class="nb-row">
+                    <p class="mono-label"><span>02</span> · <span>Trials</span></p>
+                    <div class="nb-buttons">
+                        <button class="pill-btn pill-primary" id="nbRecord" type="button"><i class="fa-solid fa-plus"></i> <span>Record trial</span></button>
+                        <button class="pill-btn" id="nbClear" type="button">Clear</button>
+                    </div>
+                </div>
+                <div class="nb-table-wrap">
+                    <table class="nb-table" id="nbTable"><thead></thead><tbody></tbody></table>
+                </div>
+                <p class="nb-empty mono-small" id="nbEmpty">No trials yet. Set the controls, run the experiment, then record a trial.</p>
+            </section>
+
+            <section class="nb-block">
+                <p class="mono-label"><span>03</span> · <span>Conclusion</span></p>
+                <label class="nb-q" for="nbConclusion">What did changing one variable do to the result?</label>
+                <textarea id="nbConclusion" rows="4" maxlength="1200" placeholder="Write your conclusion…"></textarea>
+                <p class="nb-hint mono-small">Your notebook is saved on this device.</p>
+            </section>
+        </div>
+
+        <div class="lab-panel" id="panelTheory" role="tabpanel" aria-labelledby="tabTheory" hidden>
+            <section class="nb-block">
+                <p class="mono-label">Governing law</p>
+                <div class="th-laws">
+                    <div class="th-law formula">v = (m + M)√(2gh) / m</div><div class="th-law formula">mv = (m + M)V</div><div class="th-law formula">½(m + M)V² = (m + M)gh</div>
+                </div>
+                <p class="th-text">The bullet sticks in the block, so the collision is perfectly inelastic. Momentum is conserved during the very short collision, but most of the kinetic energy turns into heat and sound.</p><p class="th-text">After the collision the block swings up. Now mechanical energy is conserved: the kinetic energy of the block and bullet becomes gravitational potential energy at the highest point. Measuring the height h gives the speed V, and momentum then gives the bullet speed v.</p>
+            </section>
+            <section class="nb-block">
+                <p class="mono-label">Variables</p>
+                <ul class="th-vars">
+                    <li><span class="th-sym formula">m</span><span>Bullet mass</span></li><li><span class="th-sym formula">M</span><span>Block mass</span></li><li><span class="th-sym formula">v</span><span>Bullet speed</span></li><li><span class="th-sym formula">V</span><span>Speed just after the collision</span></li><li><span class="th-sym formula">h</span><span>Rise of the block</span></li><li><span class="th-sym formula">L</span><span>String length</span></li>
+                </ul>
+            </section>
+            <section class="nb-block">
+                <p class="mono-label">Try this</p>
+                <ol class="th-try">
+                    <li>Double the bullet speed and check that the height becomes four times larger.</li><li>Compare the kinetic energy before and after the collision. Where did the energy go?</li><li>Turn on the mystery bullet, measure h and calculate the bullet speed.</li>
+                </ol>
+                <button class="pill-btn th-ask" id="thAskTutor" type="button"><i class="fa-solid fa-wand-magic-sparkles"></i> <span>Ask the AI tutor to explain</span></button>
+            </section>
+        </div>
+    </aside>
+</div>
+    <div class="toast" id="labToast" role="status" aria-live="polite"></div>
+    
+
+    
+
+    
+    <!-- AI Lab Tutor (simulation pages only) -->
+    <div class="tutor" id="labTutor" data-lab-name="Ballistic Pendulum" data-lab-slug="ballistic">
+        <button class="tutor-fab" id="tutorFab" type="button" aria-expanded="false" aria-controls="tutorPanel" title="AI Lab Tutor">
+            <i class="fa-solid fa-wand-magic-sparkles"></i>
+            <span>AI Lab Tutor</span>
+        </button>
+
+        <section class="tutor-panel" id="tutorPanel" role="dialog" aria-label="AI Lab Tutor" aria-hidden="true" inert>
+            <header class="tutor-header">
+                <div class="tutor-avatar"><i class="fa-solid fa-wand-magic-sparkles"></i></div>
+                <div class="tutor-heading">
+                    <span class="tutor-title">AI Lab Tutor</span>
+                    <span class="tutor-lab"><i class="fa-solid fa-crosshairs"></i> <span>Ballistic Pendulum</span></span>
+                </div>
+                <button class="tutor-close" id="tutorClose" type="button" aria-label="Close" title="Close">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </header>
+
+            <div class="tutor-chips">
+                <span class="tutor-chips-label">Quick questions</span>
+                <div class="tutor-chip-row">
+                    <button class="tutor-chip" type="button">Explain the main law of this experiment</button>
+                    <button class="tutor-chip" type="button">What happens when I change the variables?</button>
+                    <button class="tutor-chip" type="button">Real-world applications of this experiment</button>
+                </div>
+            </div>
+
+            <div class="tutor-body" id="tutorBody">
+                <div class="tutor-msg tutor-msg-bot tutor-welcome">Hi! I'm your AI Lab Tutor. Ask me about the science and equations behind this experiment — I can see the values currently set on your controls.</div>
+                <div class="tutor-log" id="tutorLog" data-i18n-skip aria-live="polite"></div>
+            </div>
+
+            <form class="tutor-input" id="tutorForm" autocomplete="off">
+                <textarea id="tutorInput" rows="1" maxlength="800" placeholder="Ask about this experiment…" aria-label="Ask about this experiment…"></textarea>
+                <button type="submit" class="tutor-send" id="tutorSend" aria-label="Send" title="Send">
+                    <i class="fa-solid fa-paper-plane"></i>
+                </button>
+            </form>
+            <p class="tutor-note">Answers are AI-generated — check important results against your textbook.</p>
+        </section>
+    </div>
+    
+
+    <script src="static/js/script.js"></script>
+    
+    <!-- Runs before the simulation script: builds the lab layout around the existing canvas and controls -->
+    <script src="static/js/lab-shell.js"></script>
+    
+    <script src="static/js/i18n.js"></script>
+    
+    <script src="static/js/telemetry.js"></script>
+    <script src="static/js/ballistic.js"></script>
+
+    
+</body>
+</html>

@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Collision Simulation - VX Simulator</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Geist+Mono:wght@400;500&family=STIX+Two+Text:ital,wght@1,400;1,500&family=Cairo:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="static/css/styles.css">
+    
+    <link rel="stylesheet" href="static/css/collision.css">
+
+    
+    <link rel="stylesheet" href="static/css/theme.css">
+    
+    <link rel="icon" type="image/svg+xml" href="static/assets/logo.svg">
+    <script>
+        // Apply the saved language and light/dark mode before first paint (no flash).
+        // Text is translated by i18n.js; the mode button is wired in script.js.
+        try {
+            if (localStorage.getItem('vx-lang') === 'ar') {
+                document.documentElement.lang = 'ar';
+                document.documentElement.dir = 'rtl';          // Arabic: mirrored layout
+                document.documentElement.classList.add('lang-ar');
+            }
+            document.documentElement.setAttribute('data-mode', localStorage.getItem('vx-mode') === 'dark' ? 'dark' : 'light');
+        } catch (e) {}
+    </script>
+<style>#labTutor,#thAskTutor{display:none!important}</style>
+</head>
+<body data-theme="dark" class="sim-page sim-collision">
+    
+    <div class="loading-screen" id="loadingScreen">
+        <div class="loader"></div>
+        <div class="loading-text">Preparing collision experiment&hellip;</div>
+    </div>
+
+
+    
+
+    
+    <!-- Lab page: header + the simulation (its canvas and controls come from the page template) -->
+    <div class="lab-app">
+        <header class="lab-head">
+            <a href="lab.html" class="pill-btn lab-back"><i class="fa-solid fa-arrow-left"></i> <span>The Lab</span></a>
+            <div class="lab-titles">
+                <h1 class="lab-title">Collision Simulation</h1>
+                <div class="lab-tags">
+                    <span class="tag-mono"><span>Physics</span> · <span>Mechanics</span></span>
+                    <span class="tag-level"><span>Intermediate</span></span>
+                </div>
+            </div>
+            <div class="lab-actions">
+                <button class="pill-btn" id="langToggle" type="button" data-i18n-skip aria-label="Switch language">
+                    <i class="fa-solid fa-globe"></i>
+                    <span class="lang-label">عربي</span>
+                </button>
+                <button class="pill-btn mode-toggle" id="modeToggle" type="button" data-i18n-skip aria-label="Switch to dark mode" title="Switch to dark mode"><i class="fa-solid fa-moon"></i></button>
+                <button class="pill-btn" id="labReset" type="button"><i class="fa-solid fa-rotate-left"></i> <span>Reset</span></button>
+                <button class="pill-btn" id="labShare" type="button"><i class="fa-solid fa-link"></i> <span>Share</span></button>
+            </div>
+        </header>
+    
+
+    
+<div class="sim-container">
+    <div class="canvas-section">
+        <div class="canvas-header">
+            <span class="engine-title">Collision Simulator</span>
+            <div class="zoom-controls">
+                <button class="zoom-btn" id="zoomInBtn" title="Zoom In">
+                    <i class="fa-solid fa-plus"></i>
+                </button>
+                <span class="zoom-level" id="zoomDisplay">100%</span>
+                <button class="zoom-btn" id="zoomOutBtn" title="Zoom Out">
+                    <i class="fa-solid fa-minus"></i>
+                </button>
+                <button class="zoom-btn" id="resetViewBtn" title="Reset View">
+                    <i class="fa-solid fa-maximize"></i>
+                </button>
+            </div>
+        </div>
+        <div class="canvas-wrapper">
+            <div class="canvas-bg-pattern"></div>
+            <canvas id="canvas"></canvas>
+        </div>
+        <div class="telemetry-strip" id="telemetryStrip">
+            <div class="telemetry-card">
+                <div class="telemetry-title">
+                    <span>Total Momentum</span>
+                    <span class="formula">&Sigma;p(t)</span>
+                </div>
+                <canvas class="telemetry-canvas" id="momentumGraph"></canvas>
+            </div>
+            <div class="telemetry-card">
+                <div class="telemetry-title">
+                    <span>Total Kinetic Energy</span>
+                    <span class="formula">&Sigma;KE(t)</span>
+                </div>
+                <canvas class="telemetry-canvas" id="energyGraph"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <div class="controls-section">
+        <h3 style="color: var(--text); margin-bottom: 1.5rem; font-size: 1.1rem;">Controls</h3>
+
+        <div class="control-group">
+            <label>Simulation Mode</label>
+            <select id="dimensionMode">
+                <option value="1d">1D Collision</option>
+                <option value="2d">2D Collision</option>
+            </select>
+        </div>
+
+        <div class="control-group">
+            <label>Coefficient of Restitution (e)</label>
+            <div class="slider-container">
+                <input type="range" id="restitution" min="0" max="1" value="1" step="0.05">
+            </div>
+            <div class="value-display">
+                <i class="fa-solid fa-bounce"></i>
+                <span class="restitution-value" id="restitutionDisplay">1.0 (Elastic)</span>
+            </div>
+        </div>
+
+        <div class="ball-config">
+            <h4 style="color: var(--text); margin-bottom: 1rem; font-size: 1rem;">Ball 1</h4>
+            
+            <div class="control-group">
+                <label>Mass (kg)</label>
+                <input type="number" id="mass1" value="2" min="0.1" max="10" step="0.1">
+            </div>
+
+            <div class="control-group">
+                <label>Velocity X (m/s)</label>
+                <input type="number" id="velocity1X" value="5" min="-20" max="20" step="0.5">
+            </div>
+
+            <div class="control-group" id="velocity1YGroup">
+                <label>Velocity Y (m/s)</label>
+                <input type="number" id="velocity1Y" value="0" min="-20" max="20" step="0.5">
+            </div>
+
+            <div class="control-group">
+                <label>Ball Color</label>
+                <input type="color" id="color1" value="#4dabf7">
+            </div>
+        </div>
+
+        <div class="ball-config">
+            <h4 style="color: var(--text); margin-bottom: 1rem; font-size: 1rem;">Ball 2</h4>
+            
+            <div class="control-group">
+                <label>Mass (kg)</label>
+                <input type="number" id="mass2" value="2" min="0.1" max="10" step="0.1">
+            </div>
+
+            <div class="control-group">
+                <label>Velocity X (m/s)</label>
+                <input type="number" id="velocity2X" value="-5" min="-20" max="20" step="0.5">
+            </div>
+
+            <div class="control-group" id="velocity2YGroup">
+                <label>Velocity Y (m/s)</label>
+                <input type="number" id="velocity2Y" value="0" min="-20" max="20" step="0.5">
+            </div>
+
+            <div class="control-group">
+                <label>Ball Color</label>
+                <input type="color" id="color2" value="#51cf66">
+            </div>
+        </div>
+
+        <div class="control-group checkbox-group">
+            <label class="checkbox-label">
+                <input type="checkbox" id="showVelocityVectors" checked>
+                <span>Show Velocity Vectors</span>
+            </label>
+            <label class="checkbox-label">
+                <input type="checkbox" id="showTrails" checked>
+                <span>Show Trails</span>
+            </label>
+            <label class="checkbox-label">
+                <input type="checkbox" id="showGraphs" checked>
+                <span>Show Graphs</span>
+            </label>
+        </div>
+
+        <div class="btn-group">
+            <button class="btn btn-primary" id="startBtn">
+                <i class="fa-solid fa-play"></i> Start
+            </button>
+            <button class="btn btn-secondary" id="resetBtn">
+                <i class="fa-solid fa-rotate-right"></i> Reset
+            </button>
+        </div>
+
+        <div class="stats-section">
+            <h4>Before Collision</h4>
+            <div class="stat-item">
+                <span class="stat-label">
+                    <i class="fa-solid fa-arrows-left-right"></i>
+                    Total Momentum
+                </span>
+                <span class="stat-value" id="momentumBefore">0 kg⋅m/s</span>
+            </div>
+            <div class="stat-item">
+                <span class="stat-label">
+                    <i class="fa-solid fa-bolt"></i>
+                    Total KE
+                </span>
+                <span class="stat-value" id="keBefore">0 J</span>
+            </div>
+        </div>
+
+        <div class="stats-section">
+            <h4>After Collision</h4>
+            <div class="stat-item">
+                <span class="stat-label">
+                    <i class="fa-solid fa-arrows-left-right"></i>
+                    Total Momentum
+                </span>
+                <span class="stat-value" id="momentumAfter">- kg⋅m/s</span>
+            </div>
+            <div class="stat-item">
+                <span class="stat-label">
+                    <i class="fa-solid fa-bolt"></i>
+                    Total KE
+                </span>
+                <span class="stat-value" id="keAfter">- J</span>
+            </div>
+            <div class="stat-item">
+                <span class="stat-label">
+                    <i class="fa-solid fa-fire"></i>
+                    Energy Lost
+                </span>
+                <span class="stat-value" id="energyLost">- J</span>
+            </div>
+        </div>
+
+        <div class="info-box">
+            <h4><i class="fa-solid fa-lightbulb"></i> Physics Tips</h4>
+            <p><strong>Drag balls</strong> to reposition them</p>
+            <p><strong>e = 1</strong>: Perfectly elastic (KE conserved)</p>
+            <p><strong>e = 0</strong>: Perfectly inelastic (balls stick)</p>
+            <p><strong>Momentum</strong> is always conserved!</p>
+        </div>
+    </div>
+</div>
+
+
+    
+    </div>
+    
+
+<div id="labSideSource" hidden>
+    <aside class="lab-side" id="labSide" data-slug="collision">
+        <div class="lab-tabs" role="tablist" aria-label="Lab panels">
+            <button class="lab-tab" role="tab" id="tabControls" aria-selected="true" aria-controls="panelControls" type="button">Controls</button>
+            <button class="lab-tab" role="tab" id="tabNotebook" aria-selected="false" aria-controls="panelNotebook" type="button" tabindex="-1">Notebook</button>
+            <button class="lab-tab" role="tab" id="tabTheory" aria-selected="false" aria-controls="panelTheory" type="button" tabindex="-1">Theory</button>
+        </div>
+
+        <div class="lab-panel" id="panelControls" role="tabpanel" aria-labelledby="tabControls"></div>
+
+        <div class="lab-panel" id="panelNotebook" role="tabpanel" aria-labelledby="tabNotebook" hidden>
+            <section class="nb-block">
+                <p class="mono-label"><span>01</span> · <span>Hypothesis</span></p>
+                <label class="nb-q" for="nbHypothesis">Predict the velocities after the collision.</label>
+                <div class="nb-hyp">
+                    <input id="nbHypothesis" type="text" maxlength="120" placeholder="Write your prediction…" autocomplete="off">
+                    <span class="nb-unit formula">m/s</span>
+                </div>
+                <p class="nb-hint mono-small">Write a prediction before you record a trial.</p>
+            </section>
+
+            <section class="nb-block">
+                <div class="nb-row">
+                    <p class="mono-label"><span>02</span> · <span>Trials</span></p>
+                    <div class="nb-buttons">
+                        <button class="pill-btn pill-primary" id="nbRecord" type="button"><i class="fa-solid fa-plus"></i> <span>Record trial</span></button>
+                        <button class="pill-btn" id="nbClear" type="button">Clear</button>
+                    </div>
+                </div>
+                <div class="nb-table-wrap">
+                    <table class="nb-table" id="nbTable"><thead></thead><tbody></tbody></table>
+                </div>
+                <p class="nb-empty mono-small" id="nbEmpty">No trials yet. Set the controls, run the experiment, then record a trial.</p>
+            </section>
+
+            <section class="nb-block">
+                <p class="mono-label"><span>03</span> · <span>Conclusion</span></p>
+                <label class="nb-q" for="nbConclusion">What did changing one variable do to the result?</label>
+                <textarea id="nbConclusion" rows="4" maxlength="1200" placeholder="Write your conclusion…"></textarea>
+                <p class="nb-hint mono-small">Your notebook is saved on this device.</p>
+            </section>
+        </div>
+
+        <div class="lab-panel" id="panelTheory" role="tabpanel" aria-labelledby="tabTheory" hidden>
+            <section class="nb-block">
+                <p class="mono-label">Governing law</p>
+                <div class="th-laws">
+                    <div class="th-law formula">m₁v₁ + m₂v₂ = const</div><div class="th-law formula">e = |v₂′ − v₁′| / |v₁ − v₂|</div>
+                </div>
+                <p class="th-text">In every collision the total momentum of the two balls stays the same, as long as no outside force acts on them.</p><p class="th-text">The coefficient of restitution e decides how much kinetic energy remains: e = 1 is perfectly elastic, while e = 0 makes the balls move together.</p>
+            </section>
+            <section class="nb-block">
+                <p class="mono-label">Variables</p>
+                <ul class="th-vars">
+                    <li><span class="th-sym formula">m₁, m₂</span><span>Masses of the balls</span></li><li><span class="th-sym formula">v</span><span>Velocities before impact</span></li><li><span class="th-sym formula">e</span><span>Coefficient of restitution</span></li>
+                </ul>
+            </section>
+            <section class="nb-block">
+                <p class="mono-label">Try this</p>
+                <ol class="th-try">
+                    <li>Collide two equal masses elastically and watch them exchange velocities.</li><li>Set e to 0 and measure how much kinetic energy is lost.</li>
+                </ol>
+                <button class="pill-btn th-ask" id="thAskTutor" type="button"><i class="fa-solid fa-wand-magic-sparkles"></i> <span>Ask the AI tutor to explain</span></button>
+            </section>
+        </div>
+    </aside>
+</div>
+    <div class="toast" id="labToast" role="status" aria-live="polite"></div>
+    
+
+    
+
+    
+    <!-- AI Lab Tutor (simulation pages only) -->
+    <div class="tutor" id="labTutor" data-lab-name="Collision Simulation" data-lab-slug="collision">
+        <button class="tutor-fab" id="tutorFab" type="button" aria-expanded="false" aria-controls="tutorPanel" title="AI Lab Tutor">
+            <i class="fa-solid fa-wand-magic-sparkles"></i>
+            <span>AI Lab Tutor</span>
+        </button>
+
+        <section class="tutor-panel" id="tutorPanel" role="dialog" aria-label="AI Lab Tutor" aria-hidden="true" inert>
+            <header class="tutor-header">
+                <div class="tutor-avatar"><i class="fa-solid fa-wand-magic-sparkles"></i></div>
+                <div class="tutor-heading">
+                    <span class="tutor-title">AI Lab Tutor</span>
+                    <span class="tutor-lab"><i class="fa-solid fa-burst"></i> <span>Collision Simulation</span></span>
+                </div>
+                <button class="tutor-close" id="tutorClose" type="button" aria-label="Close" title="Close">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </header>
+
+            <div class="tutor-chips">
+                <span class="tutor-chips-label">Quick questions</span>
+                <div class="tutor-chip-row">
+                    <button class="tutor-chip" type="button">Explain the main law of this experiment</button>
+                    <button class="tutor-chip" type="button">What happens when I change the variables?</button>
+                    <button class="tutor-chip" type="button">Real-world applications of this experiment</button>
+                </div>
+            </div>
+
+            <div class="tutor-body" id="tutorBody">
+                <div class="tutor-msg tutor-msg-bot tutor-welcome">Hi! I'm your AI Lab Tutor. Ask me about the science and equations behind this experiment — I can see the values currently set on your controls.</div>
+                <div class="tutor-log" id="tutorLog" data-i18n-skip aria-live="polite"></div>
+            </div>
+
+            <form class="tutor-input" id="tutorForm" autocomplete="off">
+                <textarea id="tutorInput" rows="1" maxlength="800" placeholder="Ask about this experiment…" aria-label="Ask about this experiment…"></textarea>
+                <button type="submit" class="tutor-send" id="tutorSend" aria-label="Send" title="Send">
+                    <i class="fa-solid fa-paper-plane"></i>
+                </button>
+            </form>
+            <p class="tutor-note">Answers are AI-generated — check important results against your textbook.</p>
+        </section>
+    </div>
+    
+
+    <script src="static/js/script.js"></script>
+    
+    <!-- Runs before the simulation script: builds the lab layout around the existing canvas and controls -->
+    <script src="static/js/lab-shell.js"></script>
+    
+    <script src="static/js/i18n.js"></script>
+    
+    <script src="static/js/telemetry.js"></script>
+    <script src="static/js/collision.js"></script>
+
+    
+</body>
+</html>

@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Energy Roller Coaster - VX Simulator</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Geist+Mono:wght@400;500&family=STIX+Two+Text:ital,wght@1,400;1,500&family=Cairo:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="static/css/styles.css">
+    
+    <link rel="stylesheet" href="static/css/coaster.css">
+
+    
+    <link rel="stylesheet" href="static/css/theme.css">
+    
+    <link rel="icon" type="image/svg+xml" href="static/assets/logo.svg">
+    <script>
+        // Apply the saved language and light/dark mode before first paint (no flash).
+        // Text is translated by i18n.js; the mode button is wired in script.js.
+        try {
+            if (localStorage.getItem('vx-lang') === 'ar') {
+                document.documentElement.lang = 'ar';
+                document.documentElement.dir = 'rtl';          // Arabic: mirrored layout
+                document.documentElement.classList.add('lang-ar');
+            }
+            document.documentElement.setAttribute('data-mode', localStorage.getItem('vx-mode') === 'dark' ? 'dark' : 'light');
+        } catch (e) {}
+    </script>
+<style>#labTutor,#thAskTutor{display:none!important}</style>
+</head>
+<body data-theme="dark" class="sim-page sim-coaster">
+    
+    <div class="loading-screen" id="loadingScreen">
+        <div class="loader"></div>
+        <div class="loading-text">Preparing roller coaster experiment&hellip;</div>
+    </div>
+
+
+    
+
+    
+    <!-- Lab page: header + the simulation (its canvas and controls come from the page template) -->
+    <div class="lab-app">
+        <header class="lab-head">
+            <a href="lab.html" class="pill-btn lab-back"><i class="fa-solid fa-arrow-left"></i> <span>The Lab</span></a>
+            <div class="lab-titles">
+                <h1 class="lab-title">Energy Roller Coaster</h1>
+                <div class="lab-tags">
+                    <span class="tag-mono"><span>Physics</span> · <span>Mechanics</span></span>
+                    <span class="tag-level"><span>Intermediate</span></span>
+                </div>
+            </div>
+            <div class="lab-actions">
+                <button class="pill-btn" id="langToggle" type="button" data-i18n-skip aria-label="Switch language">
+                    <i class="fa-solid fa-globe"></i>
+                    <span class="lang-label">عربي</span>
+                </button>
+                <button class="pill-btn mode-toggle" id="modeToggle" type="button" data-i18n-skip aria-label="Switch to dark mode" title="Switch to dark mode"><i class="fa-solid fa-moon"></i></button>
+                <button class="pill-btn" id="labReset" type="button"><i class="fa-solid fa-rotate-left"></i> <span>Reset</span></button>
+                <button class="pill-btn" id="labShare" type="button"><i class="fa-solid fa-link"></i> <span>Share</span></button>
+            </div>
+        </header>
+    
+
+    
+<div class="sim-container">
+    <div class="canvas-section">
+        <div class="canvas-header">
+            <span class="engine-title">Roller Coaster Simulator <span class="formula">(½mv² + mgh = E)</span></span>
+        </div>
+        <div class="canvas-wrapper">
+            <div class="canvas-bg-pattern"></div>
+            <canvas id="canvas" aria-label="A roller coaster car on a track with three hills"></canvas>
+        </div>
+        <div class="telemetry-strip" id="telemetryStrip">
+            <div class="telemetry-card">
+                <div class="telemetry-title">
+                    <span>Potential Energy Curve</span>
+                    <span class="formula">U(x)</span>
+                </div>
+                <canvas class="telemetry-canvas" id="uGraph"></canvas>
+            </div>
+            <div class="telemetry-card">
+                <div class="telemetry-title">
+                    <span>Energy vs Time</span>
+                    <span class="formula">KE · PE · Heat</span>
+                </div>
+                <canvas class="telemetry-canvas" id="eGraph"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <div class="controls-section">
+        <h3 style="color: var(--text); margin-bottom: 1.5rem; font-size: 1.1rem;">Controls</h3>
+
+        <p class="part-hint"><i class="fa-solid fa-hand-pointer"></i> <span>Drag the round handles on the hill tops to reshape the track.</span></p>
+
+        <div class="control-group">
+            <label for="h0">Starting Height (m)</label>
+            <div class="slider-container"><input type="range" id="h0" min="10" max="35" value="30" step="0.5"></div>
+            <div class="value-display"><i class="fa-solid fa-flag"></i><span id="h0Display">30.0 m</span></div>
+        </div>
+        <div class="control-group">
+            <label for="h1">Hill 1 Height (m)</label>
+            <div class="slider-container"><input type="range" id="h1" min="5" max="35" value="18" step="0.5"></div>
+            <div class="value-display"><i class="fa-solid fa-mountain"></i><span id="h1Display">18.0 m</span></div>
+        </div>
+        <div class="control-group">
+            <label for="h2">Hill 2 Height (m)</label>
+            <div class="slider-container"><input type="range" id="h2" min="5" max="35" value="26" step="0.5"></div>
+            <div class="value-display"><i class="fa-solid fa-mountain"></i><span id="h2Display">26.0 m</span></div>
+        </div>
+        <div class="control-group">
+            <label for="h3">Hill 3 Height (m)</label>
+            <div class="slider-container"><input type="range" id="h3" min="5" max="35" value="12" step="0.5"></div>
+            <div class="value-display"><i class="fa-solid fa-mountain"></i><span id="h3Display">12.0 m</span></div>
+        </div>
+        <div class="control-group">
+            <label for="mass">Car Mass (kg)</label>
+            <div class="slider-container"><input type="range" id="mass" min="100" max="2000" value="1000" step="50"></div>
+            <div class="value-display"><i class="fa-solid fa-car-side"></i><span id="massDisplay">1000 kg</span></div>
+        </div>
+        <div class="control-group">
+            <label for="mu">Friction Coefficient (μ)</label>
+            <div class="slider-container"><input type="range" id="mu" min="0" max="0.1" value="0" step="0.005"></div>
+            <div class="value-display"><i class="fa-solid fa-fire"></i><span id="muDisplay">0.000 (no friction)</span></div>
+        </div>
+        <div class="control-group">
+            <label for="gravity">Gravity</label>
+            <select id="gravity">
+                <option value="9.81">Earth (9.81 m/s²)</option>
+                <option value="1.62">Moon (1.62 m/s²)</option>
+                <option value="3.71">Mars (3.71 m/s²)</option>
+            </select>
+        </div>
+
+        <div class="control-group checkbox-group">
+            <label class="checkbox-label"><input type="checkbox" id="showArrow" checked><span>Show velocity arrow</span></label>
+            <label class="checkbox-label"><input type="checkbox" id="slowMotion"><span>Slow motion</span></label>
+            <label class="checkbox-label"><input type="checkbox" id="showGraphs" checked><span>Show Graphs</span></label>
+        </div>
+
+        <div class="control-group guess-group" id="guessGroup">
+            <label for="guessInput">Your predicted speed at the top of Hill 1 (m/s)</label>
+            <div class="guess-row">
+                <input type="number" id="guessInput" min="0" step="0.01" placeholder="v = ?">
+                <button class="btn btn-secondary" id="checkBtn" type="button">Check</button>
+            </div>
+            <p class="guess-result" id="guessResult" aria-live="polite"></p>
+        </div>
+
+        <div class="btn-group">
+            <button class="btn btn-primary" id="startBtn" type="button"><i class="fa-solid fa-play"></i> Start</button>
+            <button class="btn btn-secondary" id="resetBtn" type="button"><i class="fa-solid fa-rotate-right"></i> Reset</button>
+        </div>
+
+        <div class="stats-section">
+            <h4>Energy</h4>
+            <div class="stat-item"><span class="stat-label"><i class="fa-solid fa-gauge-high"></i> Kinetic energy (½mv²)</span><span class="stat-value" id="keStat">0.0 kJ</span></div>
+            <div class="stat-item"><span class="stat-label"><i class="fa-solid fa-mountain"></i> Potential energy (mgh)</span><span class="stat-value" id="peStat">0.0 kJ</span></div>
+            <div class="stat-item"><span class="stat-label"><i class="fa-solid fa-fire"></i> Heat from friction</span><span class="stat-value" id="heatStat">0.0 kJ</span></div>
+            <div class="stat-item"><span class="stat-label"><i class="fa-solid fa-bolt"></i> Mechanical energy (KE + PE)</span><span class="stat-value" id="meStat">0.0 kJ</span></div>
+            <div class="stat-item"><span class="stat-label"><i class="fa-solid fa-scale-balanced"></i> Total energy</span><span class="stat-value" id="totalStat">0.0 kJ</span></div>
+        </div>
+
+        <div class="stats-section">
+            <h4>Motion</h4>
+            <div class="stat-item"><span class="stat-label"><i class="fa-solid fa-gauge"></i> Speed (v)</span><span class="stat-value" id="speedStat">0.00 m/s</span></div>
+            <div class="stat-item"><span class="stat-label"><i class="fa-solid fa-up-long"></i> Height (h)</span><span class="stat-value" id="heightStat">30.00 m</span></div>
+            <div class="stat-item"><span class="stat-label"><i class="fa-solid fa-person-falling"></i> g-force felt by riders</span><span class="stat-value" id="gStat">1.00 g</span></div>
+            <div class="stat-item"><span class="stat-label"><i class="fa-solid fa-flag-checkered"></i> Speed at the top of Hill 1</span><span class="stat-value" id="hill1Stat">—</span></div>
+            <div class="stat-item"><span class="stat-label"><i class="fa-solid fa-layer-group"></i> Stage</span><span class="stat-value" id="stageStat">Ready</span></div>
+        </div>
+
+        <div class="info-box">
+            <h4><i class="fa-solid fa-lightbulb"></i> Conservation of energy</h4>
+            <p class="formula tip-formula">½mv² + mgh = mgh₀</p>
+            <p>Without friction the mechanical energy stays constant, so v = √(2g(h₀ − h)). The mass cancels!</p>
+            <p>With friction, some mechanical energy becomes heat, but the total stays the same.</p>
+        </div>
+    </div>
+</div>
+
+
+    
+    </div>
+    
+
+<div id="labSideSource" hidden>
+    <aside class="lab-side" id="labSide" data-slug="coaster">
+        <div class="lab-tabs" role="tablist" aria-label="Lab panels">
+            <button class="lab-tab" role="tab" id="tabControls" aria-selected="true" aria-controls="panelControls" type="button">Controls</button>
+            <button class="lab-tab" role="tab" id="tabNotebook" aria-selected="false" aria-controls="panelNotebook" type="button" tabindex="-1">Notebook</button>
+            <button class="lab-tab" role="tab" id="tabTheory" aria-selected="false" aria-controls="panelTheory" type="button" tabindex="-1">Theory</button>
+        </div>
+
+        <div class="lab-panel" id="panelControls" role="tabpanel" aria-labelledby="tabControls"></div>
+
+        <div class="lab-panel" id="panelNotebook" role="tabpanel" aria-labelledby="tabNotebook" hidden>
+            <section class="nb-block">
+                <p class="mono-label"><span>01</span> · <span>Hypothesis</span></p>
+                <label class="nb-q" for="nbHypothesis">Predict the speed of the car at the top of Hill 1.</label>
+                <div class="nb-hyp">
+                    <input id="nbHypothesis" type="text" maxlength="120" placeholder="Write your prediction…" autocomplete="off">
+                    <span class="nb-unit formula">m/s</span>
+                </div>
+                <p class="nb-hint mono-small">Write a prediction before you record a trial.</p>
+            </section>
+
+            <section class="nb-block">
+                <div class="nb-row">
+                    <p class="mono-label"><span>02</span> · <span>Trials</span></p>
+                    <div class="nb-buttons">
+                        <button class="pill-btn pill-primary" id="nbRecord" type="button"><i class="fa-solid fa-plus"></i> <span>Record trial</span></button>
+                        <button class="pill-btn" id="nbClear" type="button">Clear</button>
+                    </div>
+                </div>
+                <div class="nb-table-wrap">
+                    <table class="nb-table" id="nbTable"><thead></thead><tbody></tbody></table>
+                </div>
+                <p class="nb-empty mono-small" id="nbEmpty">No trials yet. Set the controls, run the experiment, then record a trial.</p>
+            </section>
+
+            <section class="nb-block">
+                <p class="mono-label"><span>03</span> · <span>Conclusion</span></p>
+                <label class="nb-q" for="nbConclusion">What did changing one variable do to the result?</label>
+                <textarea id="nbConclusion" rows="4" maxlength="1200" placeholder="Write your conclusion…"></textarea>
+                <p class="nb-hint mono-small">Your notebook is saved on this device.</p>
+            </section>
+        </div>
+
+        <div class="lab-panel" id="panelTheory" role="tabpanel" aria-labelledby="tabTheory" hidden>
+            <section class="nb-block">
+                <p class="mono-label">Governing law</p>
+                <div class="th-laws">
+                    <div class="th-law formula">½mv² + mgh = constant</div><div class="th-law formula">v = √(2g(h₀ − h))</div><div class="th-law formula">W_f = ΔE_mech</div><div class="th-law formula">F = −dU/dx</div>
+                </div>
+                <p class="th-text">Gravity is a conservative force: the work it does depends only on the change in height, not on the path. Without friction the mechanical energy KE + PE stays constant, so the car is fastest at the lowest points and slowest at the highest points.</p><p class="th-text">Friction is a non-conservative force. It does negative work and turns mechanical energy into heat, so each hill the car can reach is lower than the last. The total energy, including the heat, is still conserved.</p><p class="th-text">On the potential-energy curve U(x) the car can only be where U is below its mechanical energy. Where the energy line meets the curve the car stops and turns back: these are the turning points.</p>
+            </section>
+            <section class="nb-block">
+                <p class="mono-label">Variables</p>
+                <ul class="th-vars">
+                    <li><span class="th-sym formula">h₀</span><span>Starting height</span></li><li><span class="th-sym formula">h</span><span>Height of the car</span></li><li><span class="th-sym formula">v</span><span>Speed of the car</span></li><li><span class="th-sym formula">m</span><span>Mass of the car</span></li><li><span class="th-sym formula">μ</span><span>Friction coefficient</span></li><li><span class="th-sym formula">U</span><span>Potential energy, mgh</span></li>
+                </ul>
+            </section>
+            <section class="nb-block">
+                <p class="mono-label">Try this</p>
+                <ol class="th-try">
+                    <li>Make Hill 2 higher than the starting height and predict whether the car gets over it.</li><li>Change the mass and check that the speed at each point stays the same.</li><li>Turn on friction and measure how much energy becomes heat before the car stops.</li>
+                </ol>
+                <button class="pill-btn th-ask" id="thAskTutor" type="button"><i class="fa-solid fa-wand-magic-sparkles"></i> <span>Ask the AI tutor to explain</span></button>
+            </section>
+        </div>
+    </aside>
+</div>
+    <div class="toast" id="labToast" role="status" aria-live="polite"></div>
+    
+
+    
+
+    
+    <!-- AI Lab Tutor (simulation pages only) -->
+    <div class="tutor" id="labTutor" data-lab-name="Energy Roller Coaster" data-lab-slug="coaster">
+        <button class="tutor-fab" id="tutorFab" type="button" aria-expanded="false" aria-controls="tutorPanel" title="AI Lab Tutor">
+            <i class="fa-solid fa-wand-magic-sparkles"></i>
+            <span>AI Lab Tutor</span>
+        </button>
+
+        <section class="tutor-panel" id="tutorPanel" role="dialog" aria-label="AI Lab Tutor" aria-hidden="true" inert>
+            <header class="tutor-header">
+                <div class="tutor-avatar"><i class="fa-solid fa-wand-magic-sparkles"></i></div>
+                <div class="tutor-heading">
+                    <span class="tutor-title">AI Lab Tutor</span>
+                    <span class="tutor-lab"><i class="fa-solid fa-mountain"></i> <span>Energy Roller Coaster</span></span>
+                </div>
+                <button class="tutor-close" id="tutorClose" type="button" aria-label="Close" title="Close">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </header>
+
+            <div class="tutor-chips">
+                <span class="tutor-chips-label">Quick questions</span>
+                <div class="tutor-chip-row">
+                    <button class="tutor-chip" type="button">Explain the main law of this experiment</button>
+                    <button class="tutor-chip" type="button">What happens when I change the variables?</button>
+                    <button class="tutor-chip" type="button">Real-world applications of this experiment</button>
+                </div>
+            </div>
+
+            <div class="tutor-body" id="tutorBody">
+                <div class="tutor-msg tutor-msg-bot tutor-welcome">Hi! I'm your AI Lab Tutor. Ask me about the science and equations behind this experiment — I can see the values currently set on your controls.</div>
+                <div class="tutor-log" id="tutorLog" data-i18n-skip aria-live="polite"></div>
+            </div>
+
+            <form class="tutor-input" id="tutorForm" autocomplete="off">
+                <textarea id="tutorInput" rows="1" maxlength="800" placeholder="Ask about this experiment…" aria-label="Ask about this experiment…"></textarea>
+                <button type="submit" class="tutor-send" id="tutorSend" aria-label="Send" title="Send">
+                    <i class="fa-solid fa-paper-plane"></i>
+                </button>
+            </form>
+            <p class="tutor-note">Answers are AI-generated — check important results against your textbook.</p>
+        </section>
+    </div>
+    
+
+    <script src="static/js/script.js"></script>
+    
+    <!-- Runs before the simulation script: builds the lab layout around the existing canvas and controls -->
+    <script src="static/js/lab-shell.js"></script>
+    
+    <script src="static/js/i18n.js"></script>
+    
+    <script src="static/js/coaster.js"></script>
+
+    
+</body>
+</html>

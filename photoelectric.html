@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Photoelectric Effect - VX Simulator</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Geist+Mono:wght@400;500&family=STIX+Two+Text:ital,wght@1,400;1,500&family=Cairo:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="static/css/styles.css">
+    
+    <link rel="stylesheet" href="static/css/photoelectric.css">
+
+    
+    <link rel="stylesheet" href="static/css/theme.css">
+    
+    <link rel="icon" type="image/svg+xml" href="static/assets/logo.svg">
+    <script>
+        // Apply the saved language and light/dark mode before first paint (no flash).
+        // Text is translated by i18n.js; the mode button is wired in script.js.
+        try {
+            if (localStorage.getItem('vx-lang') === 'ar') {
+                document.documentElement.lang = 'ar';
+                document.documentElement.dir = 'rtl';          // Arabic: mirrored layout
+                document.documentElement.classList.add('lang-ar');
+            }
+            document.documentElement.setAttribute('data-mode', localStorage.getItem('vx-mode') === 'dark' ? 'dark' : 'light');
+        } catch (e) {}
+    </script>
+<style>#labTutor,#thAskTutor{display:none!important}</style>
+</head>
+<body data-theme="dark" class="sim-page sim-photoelectric">
+    
+    <div class="loading-screen" id="loadingScreen">
+        <div class="loader"></div>
+        <div class="loading-text">Preparing photoelectric effect experiment&hellip;</div>
+    </div>
+
+
+    
+
+    
+    <!-- Lab page: header + the simulation (its canvas and controls come from the page template) -->
+    <div class="lab-app">
+        <header class="lab-head">
+            <a href="lab.html" class="pill-btn lab-back"><i class="fa-solid fa-arrow-left"></i> <span>The Lab</span></a>
+            <div class="lab-titles">
+                <h1 class="lab-title">Photoelectric Effect</h1>
+                <div class="lab-tags">
+                    <span class="tag-mono"><span>Physics</span> · <span>Modern Physics</span></span>
+                    <span class="tag-level"><span>Advanced</span></span>
+                </div>
+            </div>
+            <div class="lab-actions">
+                <button class="pill-btn" id="langToggle" type="button" data-i18n-skip aria-label="Switch language">
+                    <i class="fa-solid fa-globe"></i>
+                    <span class="lang-label">عربي</span>
+                </button>
+                <button class="pill-btn mode-toggle" id="modeToggle" type="button" data-i18n-skip aria-label="Switch to dark mode" title="Switch to dark mode"><i class="fa-solid fa-moon"></i></button>
+                <button class="pill-btn" id="labReset" type="button"><i class="fa-solid fa-rotate-left"></i> <span>Reset</span></button>
+                <button class="pill-btn" id="labShare" type="button"><i class="fa-solid fa-link"></i> <span>Share</span></button>
+            </div>
+        </header>
+    
+
+    
+<div class="sim-container">
+    <div class="canvas-section">
+        <div class="canvas-header">
+            <span class="engine-title">Photoelectric Effect Simulator <span class="formula">(KEmax = hf − φ)</span></span>
+        </div>
+        <div class="canvas-wrapper">
+            <div class="canvas-bg-pattern"></div>
+            <canvas id="canvas" aria-label="Light shining on a metal plate inside a vacuum tube"></canvas>
+        </div>
+        <div class="telemetry-strip" id="telemetryStrip">
+            <div class="telemetry-card">
+                <div class="telemetry-title">
+                    <span>Current vs Voltage</span>
+                    <span class="formula">I(V)</span>
+                </div>
+                <canvas class="telemetry-canvas" id="ivGraph"></canvas>
+            </div>
+            <div class="telemetry-card">
+                <div class="telemetry-title">
+                    <span>Max Kinetic Energy vs Frequency</span>
+                    <span class="formula">KEmax = hf − φ</span>
+                </div>
+                <canvas class="telemetry-canvas" id="kfGraph"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <div class="controls-section">
+        <h3 style="color: var(--text); margin-bottom: 1.5rem; font-size: 1.1rem;">Controls</h3>
+
+        <div class="control-group">
+            <label for="wavelength">Wavelength (nm)</label>
+            <div class="slider-container"><input type="range" id="wavelength" min="100" max="800" value="400" step="5"></div>
+            <div class="value-display"><i class="fa-solid fa-wave-square"></i><span id="wavelengthDisplay">400 nm</span><i class="colour-chip" id="colourChip"></i></div>
+        </div>
+        <div class="control-group">
+            <label for="intensity">Intensity (photons per second)</label>
+            <div class="slider-container"><input type="range" id="intensity" min="0" max="100" value="60" step="5"></div>
+            <div class="value-display"><i class="fa-solid fa-sun"></i><span id="intensityDisplay">60 %</span></div>
+        </div>
+        <div class="control-group">
+            <label for="voltage">Voltage (V)</label>
+            <div class="slider-container"><input type="range" id="voltage" min="-5" max="5" value="0" step="0.05"></div>
+            <div class="value-display"><i class="fa-solid fa-car-battery"></i><span id="voltageDisplay">0.00 V</span></div>
+        </div>
+        <div class="control-group" id="metalGroup">
+            <label for="metal">Metal</label>
+            <select id="metal">
+                <option value="sodium">Sodium (φ = 2.28 eV)</option>
+                <option value="potassium">Potassium (φ = 2.30 eV)</option>
+                <option value="calcium">Calcium (φ = 2.87 eV)</option>
+                <option value="zinc">Zinc (φ = 4.33 eV)</option>
+                <option value="copper">Copper (φ = 4.70 eV)</option>
+                <option value="platinum">Platinum (φ = 5.65 eV)</option>
+            </select>
+        </div>
+
+        <div class="control-group checkbox-group">
+            <label class="checkbox-label"><input type="checkbox" id="mystery"><span>Unknown metal</span></label>
+            <label class="checkbox-label"><input type="checkbox" id="showPhotons" checked><span>Show photons</span></label>
+            <label class="checkbox-label"><input type="checkbox" id="showGraphs" checked><span>Show Graphs</span></label>
+        </div>
+
+        <div class="control-group guess-group" id="guessGroup" hidden>
+            <label for="guessInput">Your calculated work function (eV)</label>
+            <div class="guess-row">
+                <input type="number" id="guessInput" min="0" step="0.01" placeholder="φ = ?">
+                <button class="btn btn-secondary" id="checkBtn" type="button">Check</button>
+            </div>
+            <p class="guess-result" id="guessResult" aria-live="polite"></p>
+        </div>
+
+        <div class="btn-group">
+            <button class="btn btn-primary" id="stopBtn" type="button"><i class="fa-solid fa-magnifying-glass"></i> Find V₀</button>
+            <button class="btn btn-secondary" id="resetBtn" type="button"><i class="fa-solid fa-rotate-right"></i> Reset</button>
+        </div>
+
+        <div class="stats-section">
+            <h4>The Light</h4>
+            <div class="stat-item"><span class="stat-label"><i class="fa-solid fa-wave-square"></i> Frequency (f)</span><span class="stat-value" id="freqStat">—</span></div>
+            <div class="stat-item"><span class="stat-label"><i class="fa-solid fa-bolt"></i> Photon energy (hf)</span><span class="stat-value" id="photonStat">—</span></div>
+            <div class="stat-item"><span class="stat-label"><i class="fa-solid fa-ban"></i> Threshold wavelength (λ₀)</span><span class="stat-value" id="thresholdStat">—</span></div>
+        </div>
+
+        <div class="stats-section">
+            <h4>The Electrons</h4>
+            <div class="stat-item"><span class="stat-label"><i class="fa-solid fa-cube"></i> Work function (φ)</span><span class="stat-value" id="phiStat">—</span></div>
+            <div class="stat-item"><span class="stat-label"><i class="fa-solid fa-gauge-high"></i> Maximum kinetic energy</span><span class="stat-value" id="keStat">—</span></div>
+            <div class="stat-item"><span class="stat-label"><i class="fa-solid fa-hand"></i> Stopping voltage (V₀)</span><span class="stat-value" id="v0Stat">—</span></div>
+            <div class="stat-item"><span class="stat-label"><i class="fa-solid fa-plug"></i> Current (I)</span><span class="stat-value" id="currentStat">—</span></div>
+            <div class="stat-item"><span class="stat-label"><i class="fa-solid fa-layer-group"></i> Stage</span><span class="stat-value" id="stageStat">—</span></div>
+        </div>
+
+        <div class="info-box">
+            <h4><i class="fa-solid fa-lightbulb"></i> Einstein's photoelectric equation</h4>
+            <p class="formula tip-formula">KEmax = hf − φ = eV₀</p>
+            <p>The colour (frequency) decides whether electrons escape and how fast. The brightness only decides how many.</p>
+            <p>Make the voltage negative until the current just reaches zero: that is −V₀.</p>
+        </div>
+    </div>
+</div>
+
+
+    
+    </div>
+    
+
+<div id="labSideSource" hidden>
+    <aside class="lab-side" id="labSide" data-slug="photoelectric">
+        <div class="lab-tabs" role="tablist" aria-label="Lab panels">
+            <button class="lab-tab" role="tab" id="tabControls" aria-selected="true" aria-controls="panelControls" type="button">Controls</button>
+            <button class="lab-tab" role="tab" id="tabNotebook" aria-selected="false" aria-controls="panelNotebook" type="button" tabindex="-1">Notebook</button>
+            <button class="lab-tab" role="tab" id="tabTheory" aria-selected="false" aria-controls="panelTheory" type="button" tabindex="-1">Theory</button>
+        </div>
+
+        <div class="lab-panel" id="panelControls" role="tabpanel" aria-labelledby="tabControls"></div>
+
+        <div class="lab-panel" id="panelNotebook" role="tabpanel" aria-labelledby="tabNotebook" hidden>
+            <section class="nb-block">
+                <p class="mono-label"><span>01</span> · <span>Hypothesis</span></p>
+                <label class="nb-q" for="nbHypothesis">Predict the stopping voltage before you measure it.</label>
+                <div class="nb-hyp">
+                    <input id="nbHypothesis" type="text" maxlength="120" placeholder="Write your prediction…" autocomplete="off">
+                    <span class="nb-unit formula">V</span>
+                </div>
+                <p class="nb-hint mono-small">Write a prediction before you record a trial.</p>
+            </section>
+
+            <section class="nb-block">
+                <div class="nb-row">
+                    <p class="mono-label"><span>02</span> · <span>Trials</span></p>
+                    <div class="nb-buttons">
+                        <button class="pill-btn pill-primary" id="nbRecord" type="button"><i class="fa-solid fa-plus"></i> <span>Record trial</span></button>
+                        <button class="pill-btn" id="nbClear" type="button">Clear</button>
+                    </div>
+                </div>
+                <div class="nb-table-wrap">
+                    <table class="nb-table" id="nbTable"><thead></thead><tbody></tbody></table>
+                </div>
+                <p class="nb-empty mono-small" id="nbEmpty">No trials yet. Set the controls, run the experiment, then record a trial.</p>
+            </section>
+
+            <section class="nb-block">
+                <p class="mono-label"><span>03</span> · <span>Conclusion</span></p>
+                <label class="nb-q" for="nbConclusion">What did changing one variable do to the result?</label>
+                <textarea id="nbConclusion" rows="4" maxlength="1200" placeholder="Write your conclusion…"></textarea>
+                <p class="nb-hint mono-small">Your notebook is saved on this device.</p>
+            </section>
+        </div>
+
+        <div class="lab-panel" id="panelTheory" role="tabpanel" aria-labelledby="tabTheory" hidden>
+            <section class="nb-block">
+                <p class="mono-label">Governing law</p>
+                <div class="th-laws">
+                    <div class="th-law formula">KEmax = hf − φ</div><div class="th-law formula">E = hf = hc / λ</div><div class="th-law formula">eV₀ = KEmax</div><div class="th-law formula">f₀ = φ / h</div>
+                </div>
+                <p class="th-text">Light arrives in packets of energy called photons, each with E = hf. One photon gives all its energy to one electron. If hf is smaller than the work function φ of the metal, no electrons escape, however bright the light is.</p><p class="th-text">Above the threshold frequency, electrons escape with kinetic energy up to KEmax = hf − φ. A reverse voltage V₀ that stops even the fastest electrons measures this energy: eV₀ = KEmax. Brighter light gives more electrons and more current, but not faster ones.</p>
+            </section>
+            <section class="nb-block">
+                <p class="mono-label">Variables</p>
+                <ul class="th-vars">
+                    <li><span class="th-sym formula">λ</span><span>Wavelength of the light</span></li><li><span class="th-sym formula">f</span><span>Frequency, f = c / λ</span></li><li><span class="th-sym formula">φ</span><span>Work function of the metal</span></li><li><span class="th-sym formula">V₀</span><span>Stopping voltage</span></li><li><span class="th-sym formula">h</span><span>Planck constant, 6.63 × 10⁻³⁴ J·s</span></li>
+                </ul>
+            </section>
+            <section class="nb-block">
+                <p class="mono-label">Try this</p>
+                <ol class="th-try">
+                    <li>Use red light on sodium at full brightness. Do any electrons escape?</li><li>Double the intensity and check that the stopping voltage does not change.</li><li>Measure V₀ at three wavelengths and plot KEmax against f. The slope is h.</li>
+                </ol>
+                <button class="pill-btn th-ask" id="thAskTutor" type="button"><i class="fa-solid fa-wand-magic-sparkles"></i> <span>Ask the AI tutor to explain</span></button>
+            </section>
+        </div>
+    </aside>
+</div>
+    <div class="toast" id="labToast" role="status" aria-live="polite"></div>
+    
+
+    
+
+    
+    <!-- AI Lab Tutor (simulation pages only) -->
+    <div class="tutor" id="labTutor" data-lab-name="Photoelectric Effect" data-lab-slug="photoelectric">
+        <button class="tutor-fab" id="tutorFab" type="button" aria-expanded="false" aria-controls="tutorPanel" title="AI Lab Tutor">
+            <i class="fa-solid fa-wand-magic-sparkles"></i>
+            <span>AI Lab Tutor</span>
+        </button>
+
+        <section class="tutor-panel" id="tutorPanel" role="dialog" aria-label="AI Lab Tutor" aria-hidden="true" inert>
+            <header class="tutor-header">
+                <div class="tutor-avatar"><i class="fa-solid fa-wand-magic-sparkles"></i></div>
+                <div class="tutor-heading">
+                    <span class="tutor-title">AI Lab Tutor</span>
+                    <span class="tutor-lab"><i class="fa-solid fa-sun"></i> <span>Photoelectric Effect</span></span>
+                </div>
+                <button class="tutor-close" id="tutorClose" type="button" aria-label="Close" title="Close">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </header>
+
+            <div class="tutor-chips">
+                <span class="tutor-chips-label">Quick questions</span>
+                <div class="tutor-chip-row">
+                    <button class="tutor-chip" type="button">Explain the main law of this experiment</button>
+                    <button class="tutor-chip" type="button">What happens when I change the variables?</button>
+                    <button class="tutor-chip" type="button">Real-world applications of this experiment</button>
+                </div>
+            </div>
+
+            <div class="tutor-body" id="tutorBody">
+                <div class="tutor-msg tutor-msg-bot tutor-welcome">Hi! I'm your AI Lab Tutor. Ask me about the science and equations behind this experiment — I can see the values currently set on your controls.</div>
+                <div class="tutor-log" id="tutorLog" data-i18n-skip aria-live="polite"></div>
+            </div>
+
+            <form class="tutor-input" id="tutorForm" autocomplete="off">
+                <textarea id="tutorInput" rows="1" maxlength="800" placeholder="Ask about this experiment…" aria-label="Ask about this experiment…"></textarea>
+                <button type="submit" class="tutor-send" id="tutorSend" aria-label="Send" title="Send">
+                    <i class="fa-solid fa-paper-plane"></i>
+                </button>
+            </form>
+            <p class="tutor-note">Answers are AI-generated — check important results against your textbook.</p>
+        </section>
+    </div>
+    
+
+    <script src="static/js/script.js"></script>
+    
+    <!-- Runs before the simulation script: builds the lab layout around the existing canvas and controls -->
+    <script src="static/js/lab-shell.js"></script>
+    
+    <script src="static/js/i18n.js"></script>
+    
+    <script src="static/js/photoelectric.js"></script>
+
+    
+</body>
+</html>

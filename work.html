@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Work, Energy &amp; Power - VX Simulator</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Geist+Mono:wght@400;500&family=STIX+Two+Text:ital,wght@1,400;1,500&family=Cairo:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="static/css/styles.css">
+    
+    <link rel="stylesheet" href="static/css/work.css">
+
+    
+    <link rel="stylesheet" href="static/css/theme.css">
+    
+    <link rel="icon" type="image/svg+xml" href="static/assets/logo.svg">
+    <script>
+        // Apply the saved language and light/dark mode before first paint (no flash).
+        // Text is translated by i18n.js; the mode button is wired in script.js.
+        try {
+            if (localStorage.getItem('vx-lang') === 'ar') {
+                document.documentElement.lang = 'ar';
+                document.documentElement.dir = 'rtl';          // Arabic: mirrored layout
+                document.documentElement.classList.add('lang-ar');
+            }
+            document.documentElement.setAttribute('data-mode', localStorage.getItem('vx-mode') === 'dark' ? 'dark' : 'light');
+        } catch (e) {}
+    </script>
+<style>#labTutor,#thAskTutor{display:none!important}</style>
+</head>
+<body data-theme="dark" class="sim-page sim-work">
+    
+    <div class="loading-screen" id="loadingScreen">
+        <div class="loader"></div>
+        <div class="loading-text">Preparing work and energy experiment&hellip;</div>
+    </div>
+
+
+    
+
+    
+    <!-- Lab page: header + the simulation (its canvas and controls come from the page template) -->
+    <div class="lab-app">
+        <header class="lab-head">
+            <a href="lab.html" class="pill-btn lab-back"><i class="fa-solid fa-arrow-left"></i> <span>The Lab</span></a>
+            <div class="lab-titles">
+                <h1 class="lab-title">Work, Energy &amp; Power</h1>
+                <div class="lab-tags">
+                    <span class="tag-mono"><span>Physics</span> · <span>Mechanics</span></span>
+                    <span class="tag-level"><span>Intermediate</span></span>
+                </div>
+            </div>
+            <div class="lab-actions">
+                <button class="pill-btn" id="langToggle" type="button" data-i18n-skip aria-label="Switch language">
+                    <i class="fa-solid fa-globe"></i>
+                    <span class="lang-label">عربي</span>
+                </button>
+                <button class="pill-btn mode-toggle" id="modeToggle" type="button" data-i18n-skip aria-label="Switch to dark mode" title="Switch to dark mode"><i class="fa-solid fa-moon"></i></button>
+                <button class="pill-btn" id="labReset" type="button"><i class="fa-solid fa-rotate-left"></i> <span>Reset</span></button>
+                <button class="pill-btn" id="labShare" type="button"><i class="fa-solid fa-link"></i> <span>Share</span></button>
+            </div>
+        </header>
+    
+
+    
+<div class="sim-container">
+    <div class="canvas-section">
+        <div class="canvas-header">
+            <span class="engine-title">Work and Energy Simulator <span class="formula">(W = Fd cosθ)</span></span>
+        </div>
+        <div class="canvas-wrapper">
+            <div class="canvas-bg-pattern"></div>
+            <canvas id="canvas" aria-label="A crate pulled with a rope or pushed by a spring"></canvas>
+        </div>
+        <div class="telemetry-strip" id="telemetryStrip">
+            <div class="telemetry-card">
+                <div class="telemetry-title">
+                    <span>Force vs Distance</span>
+                    <span class="formula">W = area</span>
+                </div>
+                <canvas class="telemetry-canvas" id="forceGraph"></canvas>
+            </div>
+            <div class="telemetry-card">
+                <div class="telemetry-title">
+                    <span>Power vs Time</span>
+                    <span class="formula">P = Fv</span>
+                </div>
+                <canvas class="telemetry-canvas" id="powerGraph"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <div class="controls-section">
+        <h3 style="color: var(--text); margin-bottom: 1.5rem; font-size: 1.1rem;">Controls</h3>
+
+        <div class="control-group">
+            <label>Experiment Part</label>
+            <div class="mode-buttons">
+                <button class="btn-mode active" type="button" data-mode="pull"><span class="mode-num">1</span>Pull with a Rope</button>
+                <button class="btn-mode" type="button" data-mode="spring"><span class="mode-num">2</span>Spring Launcher</button>
+            </div>
+        </div>
+
+        <div class="mode-part" data-part="pull">
+            <div class="control-group">
+                <label for="force">Pulling Force (N)</label>
+                <div class="slider-container"><input type="range" id="force" min="10" max="200" value="100" step="5"></div>
+                <div class="value-display"><i class="fa-solid fa-arrow-right"></i><span id="forceDisplay">100 N</span></div>
+            </div>
+            <div class="control-group">
+                <label for="angle">Rope Angle (°)</label>
+                <div class="slider-container"><input type="range" id="angle" min="0" max="60" value="30" step="5"></div>
+                <div class="value-display"><i class="fa-solid fa-angle-up"></i><span id="angleDisplay">30°</span></div>
+            </div>
+            <div class="control-group">
+                <label for="distance">Pulling Distance (m)</label>
+                <div class="slider-container"><input type="range" id="distance" min="1" max="10" value="5" step="0.5"></div>
+                <div class="value-display"><i class="fa-solid fa-ruler-horizontal"></i><span id="distanceDisplay">5.0 m</span></div>
+            </div>
+        </div>
+
+        <div class="mode-part" data-part="spring" hidden>
+            <div class="control-group">
+                <label for="springK">Spring Constant (N/m)</label>
+                <div class="slider-container"><input type="range" id="springK" min="100" max="2000" value="800" step="50"></div>
+                <div class="value-display"><i class="fa-solid fa-bars-staggered"></i><span id="springKDisplay">800 N/m</span></div>
+            </div>
+            <div class="control-group">
+                <label for="compression">Compression (m)</label>
+                <div class="slider-container"><input type="range" id="compression" min="0.05" max="0.5" value="0.3" step="0.01"></div>
+                <div class="value-display"><i class="fa-solid fa-compress"></i><span id="compressionDisplay">0.30 m</span></div>
+            </div>
+        </div>
+
+        <div class="control-group">
+            <label for="mass">Crate Mass (kg)</label>
+            <div class="slider-container"><input type="range" id="mass" min="5" max="50" value="20" step="1"></div>
+            <div class="value-display"><i class="fa-solid fa-box"></i><span id="massDisplay">20 kg</span></div>
+        </div>
+
+        <div class="control-group">
+            <label for="floor">Floor</label>
+            <select id="floor">
+                <option value="ice">Ice (μ = 0.05)</option>
+                <option value="wood" selected>Wooden floor (μ = 0.20)</option>
+                <option value="concrete">Concrete (μ = 0.40)</option>
+                <option value="carpet">Carpet (μ = 0.60)</option>
+            </select>
+        </div>
+
+        <div class="control-group checkbox-group">
+            <label class="checkbox-label"><input type="checkbox" id="showArrows" checked><span>Show force arrows</span></label>
+            <label class="checkbox-label"><input type="checkbox" id="slowMotion"><span>Slow motion</span></label>
+            <label class="checkbox-label"><input type="checkbox" id="showGraphs" checked><span>Show Graphs</span></label>
+        </div>
+
+        <div class="control-group guess-group" id="guessGroup">
+            <label for="guessInput" id="guessLabel">Your predicted speed at the end of the pull (m/s)</label>
+            <div class="guess-row">
+                <input type="number" id="guessInput" min="0" step="0.01" placeholder="v = ?">
+                <button class="btn btn-secondary" id="checkBtn" type="button">Check</button>
+            </div>
+            <p class="guess-result" id="guessResult" aria-live="polite"></p>
+        </div>
+
+        <div class="btn-group">
+            <button class="btn btn-primary" id="startBtn" type="button"><i class="fa-solid fa-play"></i> Start</button>
+            <button class="btn btn-secondary" id="resetBtn" type="button"><i class="fa-solid fa-rotate-right"></i> Reset</button>
+        </div>
+
+        <div class="stats-section">
+            <h4>Work Done</h4>
+            <div class="stat-item"><span class="stat-label"><i class="fa-solid fa-arrow-right"></i> Work by the force <span class="formula">W<sub>F</sub></span></span><span class="stat-value" id="wfStat">0.0 J</span></div>
+            <div class="stat-item"><span class="stat-label"><i class="fa-solid fa-hand"></i> Work by friction <span class="formula">W<sub>f</sub></span></span><span class="stat-value" id="wfrStat">0.0 J</span></div>
+            <div class="stat-item"><span class="stat-label"><i class="fa-solid fa-arrows-up-down"></i> Work by weight and normal force</span><span class="stat-value" id="wzStat">0 J</span></div>
+            <div class="stat-item"><span class="stat-label"><i class="fa-solid fa-equals"></i> Net work <span class="formula">W<sub>net</sub></span></span><span class="stat-value" id="wnetStat">0.0 J</span></div>
+        </div>
+
+        <div class="stats-section">
+            <h4>Energy and Power</h4>
+            <div class="stat-item"><span class="stat-label"><i class="fa-solid fa-gauge-high"></i> Speed (v)</span><span class="stat-value" id="speedStat">0.00 m/s</span></div>
+            <div class="stat-item"><span class="stat-label"><i class="fa-solid fa-bolt"></i> Kinetic energy (½mv²)</span><span class="stat-value" id="keStat">0.0 J</span></div>
+            <div class="stat-item"><span class="stat-label"><i class="fa-solid fa-plug"></i> Power now (P = Fv)</span><span class="stat-value" id="powerStat">0.0 W</span></div>
+            <div class="stat-item"><span class="stat-label"><i class="fa-solid fa-stopwatch"></i> Average power <span class="formula">W<sub>F</sub> / t</span></span><span class="stat-value" id="avgPowerStat">—</span></div>
+            <div class="stat-item"><span class="stat-label"><i class="fa-solid fa-layer-group"></i> Stage</span><span class="stat-value" id="stageStat">Ready</span></div>
+        </div>
+
+        <div class="info-box">
+            <h4><i class="fa-solid fa-lightbulb"></i> Work–energy theorem</h4>
+            <p class="formula tip-formula">W<sub>net</sub> = ½mv² − ½mv₀²</p>
+            <p>Only the part of a force along the motion does work. Friction does negative work.</p>
+            <p>The area under the force–distance graph is the work done.</p>
+        </div>
+    </div>
+</div>
+
+
+    
+    </div>
+    
+
+<div id="labSideSource" hidden>
+    <aside class="lab-side" id="labSide" data-slug="work">
+        <div class="lab-tabs" role="tablist" aria-label="Lab panels">
+            <button class="lab-tab" role="tab" id="tabControls" aria-selected="true" aria-controls="panelControls" type="button">Controls</button>
+            <button class="lab-tab" role="tab" id="tabNotebook" aria-selected="false" aria-controls="panelNotebook" type="button" tabindex="-1">Notebook</button>
+            <button class="lab-tab" role="tab" id="tabTheory" aria-selected="false" aria-controls="panelTheory" type="button" tabindex="-1">Theory</button>
+        </div>
+
+        <div class="lab-panel" id="panelControls" role="tabpanel" aria-labelledby="tabControls"></div>
+
+        <div class="lab-panel" id="panelNotebook" role="tabpanel" aria-labelledby="tabNotebook" hidden>
+            <section class="nb-block">
+                <p class="mono-label"><span>01</span> · <span>Hypothesis</span></p>
+                <label class="nb-q" for="nbHypothesis">Predict the speed of the crate at the end of the push or pull.</label>
+                <div class="nb-hyp">
+                    <input id="nbHypothesis" type="text" maxlength="120" placeholder="Write your prediction…" autocomplete="off">
+                    <span class="nb-unit formula">m/s</span>
+                </div>
+                <p class="nb-hint mono-small">Write a prediction before you record a trial.</p>
+            </section>
+
+            <section class="nb-block">
+                <div class="nb-row">
+                    <p class="mono-label"><span>02</span> · <span>Trials</span></p>
+                    <div class="nb-buttons">
+                        <button class="pill-btn pill-primary" id="nbRecord" type="button"><i class="fa-solid fa-plus"></i> <span>Record trial</span></button>
+                        <button class="pill-btn" id="nbClear" type="button">Clear</button>
+                    </div>
+                </div>
+                <div class="nb-table-wrap">
+                    <table class="nb-table" id="nbTable"><thead></thead><tbody></tbody></table>
+                </div>
+                <p class="nb-empty mono-small" id="nbEmpty">No trials yet. Set the controls, run the experiment, then record a trial.</p>
+            </section>
+
+            <section class="nb-block">
+                <p class="mono-label"><span>03</span> · <span>Conclusion</span></p>
+                <label class="nb-q" for="nbConclusion">What did changing one variable do to the result?</label>
+                <textarea id="nbConclusion" rows="4" maxlength="1200" placeholder="Write your conclusion…"></textarea>
+                <p class="nb-hint mono-small">Your notebook is saved on this device.</p>
+            </section>
+        </div>
+
+        <div class="lab-panel" id="panelTheory" role="tabpanel" aria-labelledby="tabTheory" hidden>
+            <section class="nb-block">
+                <p class="mono-label">Governing law</p>
+                <div class="th-laws">
+                    <div class="th-law formula">W = F d cosθ</div><div class="th-law formula">W_net = ΔKE = ½mv²</div><div class="th-law formula">P = W / t = F v</div><div class="th-law formula">W_spring = ½kx²</div>
+                </div>
+                <p class="th-text">Work is done when a force moves an object. Only the part of the force along the motion, F cosθ, does work. Forces at 90° to the motion, such as the weight and the normal force, do no work.</p><p class="th-text">Friction acts against the motion, so it does negative work. The net work done by all the forces equals the change in kinetic energy (the work–energy theorem). The work done by a changing force is the area under the force–distance graph, so a spring does ½kx².</p><p class="th-text">Power is the rate of doing work: P = W/t, or P = F v for a force moving at speed v.</p>
+            </section>
+            <section class="nb-block">
+                <p class="mono-label">Variables</p>
+                <ul class="th-vars">
+                    <li><span class="th-sym formula">F</span><span>Pulling force</span></li><li><span class="th-sym formula">θ</span><span>Angle of the rope</span></li><li><span class="th-sym formula">d</span><span>Distance moved</span></li><li><span class="th-sym formula">μ</span><span>Coefficient of kinetic friction</span></li><li><span class="th-sym formula">k</span><span>Spring constant</span></li><li><span class="th-sym formula">x</span><span>Spring compression</span></li>
+                </ul>
+            </section>
+            <section class="nb-block">
+                <p class="mono-label">Try this</p>
+                <ol class="th-try">
+                    <li>Pull at 0° and then at 60° with the same force. Which does more work, and why?</li><li>Check that the net work always equals ½mv² of the crate.</li><li>Double the spring compression and check that the spring does four times the work.</li>
+                </ol>
+                <button class="pill-btn th-ask" id="thAskTutor" type="button"><i class="fa-solid fa-wand-magic-sparkles"></i> <span>Ask the AI tutor to explain</span></button>
+            </section>
+        </div>
+    </aside>
+</div>
+    <div class="toast" id="labToast" role="status" aria-live="polite"></div>
+    
+
+    
+
+    
+    <!-- AI Lab Tutor (simulation pages only) -->
+    <div class="tutor" id="labTutor" data-lab-name="Work, Energy &amp; Power" data-lab-slug="work">
+        <button class="tutor-fab" id="tutorFab" type="button" aria-expanded="false" aria-controls="tutorPanel" title="AI Lab Tutor">
+            <i class="fa-solid fa-wand-magic-sparkles"></i>
+            <span>AI Lab Tutor</span>
+        </button>
+
+        <section class="tutor-panel" id="tutorPanel" role="dialog" aria-label="AI Lab Tutor" aria-hidden="true" inert>
+            <header class="tutor-header">
+                <div class="tutor-avatar"><i class="fa-solid fa-wand-magic-sparkles"></i></div>
+                <div class="tutor-heading">
+                    <span class="tutor-title">AI Lab Tutor</span>
+                    <span class="tutor-lab"><i class="fa-solid fa-person-walking-arrow-right"></i> <span>Work, Energy &amp; Power</span></span>
+                </div>
+                <button class="tutor-close" id="tutorClose" type="button" aria-label="Close" title="Close">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </header>
+
+            <div class="tutor-chips">
+                <span class="tutor-chips-label">Quick questions</span>
+                <div class="tutor-chip-row">
+                    <button class="tutor-chip" type="button">Explain the main law of this experiment</button>
+                    <button class="tutor-chip" type="button">What happens when I change the variables?</button>
+                    <button class="tutor-chip" type="button">Real-world applications of this experiment</button>
+                </div>
+            </div>
+
+            <div class="tutor-body" id="tutorBody">
+                <div class="tutor-msg tutor-msg-bot tutor-welcome">Hi! I'm your AI Lab Tutor. Ask me about the science and equations behind this experiment — I can see the values currently set on your controls.</div>
+                <div class="tutor-log" id="tutorLog" data-i18n-skip aria-live="polite"></div>
+            </div>
+
+            <form class="tutor-input" id="tutorForm" autocomplete="off">
+                <textarea id="tutorInput" rows="1" maxlength="800" placeholder="Ask about this experiment…" aria-label="Ask about this experiment…"></textarea>
+                <button type="submit" class="tutor-send" id="tutorSend" aria-label="Send" title="Send">
+                    <i class="fa-solid fa-paper-plane"></i>
+                </button>
+            </form>
+            <p class="tutor-note">Answers are AI-generated — check important results against your textbook.</p>
+        </section>
+    </div>
+    
+
+    <script src="static/js/script.js"></script>
+    
+    <!-- Runs before the simulation script: builds the lab layout around the existing canvas and controls -->
+    <script src="static/js/lab-shell.js"></script>
+    
+    <script src="static/js/i18n.js"></script>
+    
+    <script src="static/js/work.js"></script>
+
+    
+</body>
+</html>

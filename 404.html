@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Page Not Found - VX Simulator</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Geist+Mono:wght@400;500&family=STIX+Two+Text:ital,wght@1,400;1,500&family=Cairo:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="static/css/styles.css">
+    
+    
+    <link rel="icon" type="image/svg+xml" href="static/assets/logo.svg">
+    <script>
+        // Apply the saved language and light/dark mode before first paint (no flash).
+        // Text is translated by i18n.js; the mode button is wired in script.js.
+        try {
+            if (localStorage.getItem('vx-lang') === 'ar') {
+                document.documentElement.lang = 'ar';
+                document.documentElement.dir = 'rtl';          // Arabic: mirrored layout
+                document.documentElement.classList.add('lang-ar');
+            }
+            document.documentElement.setAttribute('data-mode', localStorage.getItem('vx-mode') === 'dark' ? 'dark' : 'light');
+        } catch (e) {}
+    </script>
+<style>#labTutor,#thAskTutor{display:none!important}</style>
+</head>
+<body data-theme="dark" class="page-404">
+    
+
+    
+    
+    <nav class="site-nav">
+        <a href="index.html" class="brand" data-i18n-skip aria-label="VX Simulator home">
+            <img src="static/assets/logo.svg" class="brand-mark" alt="">
+            <span class="brand-name">VX Simulator</span>
+        </a>
+        <div class="site-links">
+            <a href="lab.html?d=physics">Physics</a>
+            <a href="index.html#elements">Elements</a>
+            <a href="lab.html">Experiments</a>
+        </div>
+        <div class="site-actions">
+            <button class="lang-toggle" id="langToggle" type="button" data-i18n-skip aria-label="Switch language">
+                <i class="fa-solid fa-globe"></i>
+                <span class="lang-label">عربي</span>
+            </button>
+            <button class="mode-toggle" id="modeToggle" type="button" data-i18n-skip aria-label="Switch to dark mode" title="Switch to dark mode"><i class="fa-solid fa-moon"></i></button>
+            <a href="lab.html" class="btn-dark btn-sm">Enter the lab</a>
+        </div>
+    </nav>
+    
+    
+
+    
+
+    
+<section class="nf">
+    <p class="eyebrow">Error 404</p>
+    <h1 class="display"><span>Lost in</span> <span class="soft">space.</span></h1>
+    <p class="lead">The page you are looking for does not exist or has been moved.</p>
+    <div class="cta-row center">
+        <a href="index.html" class="btn-primary"><i class="fa-solid fa-arrow-left"></i> <span>Back to Home</span></a>
+        <a href="lab.html" class="btn-ghost">Enter the lab</a>
+    </div>
+</section>
+
+
+    
+
+    
+    <footer class="site-footer">
+        <div class="footer-top">
+            <div class="footer-brand">
+                <a href="index.html" class="brand" data-i18n-skip>
+                    <img src="static/assets/logo.svg" class="brand-mark" alt="">
+                    <span class="brand-name">VX Simulator</span>
+                </a>
+                <p>Physics and chemistry simulations you can step inside.</p>
+            </div>
+            <div class="footer-col">
+                <span class="mono-label">Physics</span>
+                <a href="lab.html?d=physics">Mechanics</a>
+                <a href="waves.html">Waves</a>
+                <a href="capacitor.html">Electricity</a>
+                <a href="electrostatics.html">Static electricity</a>
+            </div>
+            <div class="footer-col">
+                <span class="mono-label">Chemistry</span>
+                <a href="index.html#elements">Periodic table</a>
+                <a href="gaslaws.html">Gas laws</a>
+                <a href="titration.html">Acid–base titration</a>
+            </div>
+            <div class="footer-col">
+                <span class="mono-label">The Lab</span>
+                <a href="lab.html">All experiments</a>
+                <a href="pendulum.html">The simple pendulum</a>
+                <a href="ballistic.html">Ballistic pendulum</a>
+                <a href="work.html">Work, energy and power</a>
+                <a href="coaster.html">Energy roller coaster</a>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <span class="mono-label">© 2026 VX Simulator · Yaman and Mohammad STEM Project</span>
+            <span class="mono-label">Simulation engine adapted from the open-source Ziks physics simulator by Saurabh Tiwari.</span>
+        </div>
+    </footer>
+    
+
+    
+
+    <script src="static/js/script.js"></script>
+    
+    <script src="static/js/i18n.js"></script>
+    
+    
+    
+</body>
+</html>

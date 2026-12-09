@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Static Electricity - VX Simulator</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Geist+Mono:wght@400;500&family=STIX+Two+Text:ital,wght@1,400;1,500&family=Cairo:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="static/css/styles.css">
+    
+    <link rel="stylesheet" href="static/css/electrostatics.css">
+
+    
+    <link rel="stylesheet" href="static/css/theme.css">
+    
+    <link rel="icon" type="image/svg+xml" href="static/assets/logo.svg">
+    <script>
+        // Apply the saved language and light/dark mode before first paint (no flash).
+        // Text is translated by i18n.js; the mode button is wired in script.js.
+        try {
+            if (localStorage.getItem('vx-lang') === 'ar') {
+                document.documentElement.lang = 'ar';
+                document.documentElement.dir = 'rtl';          // Arabic: mirrored layout
+                document.documentElement.classList.add('lang-ar');
+            }
+            document.documentElement.setAttribute('data-mode', localStorage.getItem('vx-mode') === 'dark' ? 'dark' : 'light');
+        } catch (e) {}
+    </script>
+<style>#labTutor,#thAskTutor{display:none!important}</style>
+</head>
+<body data-theme="dark" class="sim-page sim-electrostatics">
+    
+    <div class="loading-screen" id="loadingScreen">
+        <div class="loader"></div>
+        <div class="loading-text">Preparing static electricity experiment&hellip;</div>
+    </div>
+
+
+    
+
+    
+    <!-- Lab page: header + the simulation (its canvas and controls come from the page template) -->
+    <div class="lab-app">
+        <header class="lab-head">
+            <a href="lab.html" class="pill-btn lab-back"><i class="fa-solid fa-arrow-left"></i> <span>The Lab</span></a>
+            <div class="lab-titles">
+                <h1 class="lab-title">Static Electricity</h1>
+                <div class="lab-tags">
+                    <span class="tag-mono"><span>Physics</span> · <span>Electricity</span></span>
+                    <span class="tag-level"><span>Intermediate</span></span>
+                </div>
+            </div>
+            <div class="lab-actions">
+                <button class="pill-btn" id="langToggle" type="button" data-i18n-skip aria-label="Switch language">
+                    <i class="fa-solid fa-globe"></i>
+                    <span class="lang-label">عربي</span>
+                </button>
+                <button class="pill-btn mode-toggle" id="modeToggle" type="button" data-i18n-skip aria-label="Switch to dark mode" title="Switch to dark mode"><i class="fa-solid fa-moon"></i></button>
+                <button class="pill-btn" id="labReset" type="button"><i class="fa-solid fa-rotate-left"></i> <span>Reset</span></button>
+                <button class="pill-btn" id="labShare" type="button"><i class="fa-solid fa-link"></i> <span>Share</span></button>
+            </div>
+        </header>
+    
+
+    
+<div class="sim-container">
+    <div class="canvas-section">
+        <div class="canvas-header">
+            <span class="engine-title">Static Electricity Lab <span class="formula">(F = kq₁q₂ / r²)</span></span>
+        </div>
+        <div class="canvas-wrapper">
+            <div class="canvas-bg-pattern"></div>
+            <canvas id="canvas" aria-label="Static electricity experiment"></canvas>
+        </div>
+        <div class="telemetry-strip" id="telemetryStrip">
+            <div class="telemetry-card">
+                <div class="telemetry-title">
+                    <span id="g1Title">Charge on Each Object</span>
+                    <span class="formula" id="g1Formula">q (nC)</span>
+                </div>
+                <canvas class="telemetry-canvas" id="graph1"></canvas>
+            </div>
+            <div class="telemetry-card">
+                <div class="telemetry-title">
+                    <span id="g2Title">Rod Charge While Rubbing</span>
+                    <span class="formula" id="g2Formula">q(n)</span>
+                </div>
+                <canvas class="telemetry-canvas" id="graph2"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <div class="controls-section">
+        <h3 style="color: var(--text); margin-bottom: 1.5rem; font-size: 1.1rem;">Controls</h3>
+
+        <div class="control-group">
+            <label>Experiment Part</label>
+            <div class="mode-buttons">
+                <button class="btn-mode active" type="button" data-mode="friction"><span class="mode-num">1</span>Charging by Friction</button>
+                <button class="btn-mode" type="button" data-mode="scope"><span class="mode-num">2</span>The Electroscope</button>
+                <button class="btn-mode" type="button" data-mode="coulomb"><span class="mode-num">3</span>Coulomb's Law</button>
+            </div>
+        </div>
+
+        <!-- Part 1: charging by friction -->
+        <div class="mode-part" data-part="friction">
+            <div class="control-group">
+                <label for="pairSelect">Rod and Cloth</label>
+                <select id="pairSelect">
+                    <option value="plastic">Plastic rod + wool cloth</option>
+                    <option value="glass">Glass rod + silk cloth</option>
+                </select>
+            </div>
+            <p class="part-hint"><i class="fa-solid fa-hand-pointer"></i> <span>Drag the rod across the cloth to rub it, then hold it over the paper pieces.</span></p>
+            <div class="btn-group">
+                <button class="btn btn-primary btn-wide" id="rubBtn" type="button">
+                    <i class="fa-solid fa-hand-sparkles"></i> Rub 5 Times
+                </button>
+            </div>
+            <div class="info-box">
+                <h4><i class="fa-solid fa-lightbulb"></i> Charging by friction</h4>
+                <p>Only electrons move. The object that gains electrons becomes negative.</p>
+                <p>The other object loses the same number, so it becomes equally positive.</p>
+                <p class="formula tip-formula">q<sub>rod</sub> + q<sub>cloth</sub> = 0</p>
+            </div>
+        </div>
+
+        <!-- Part 2: the electroscope -->
+        <div class="mode-part" data-part="scope" hidden>
+            <div class="control-group">
+                <label for="rodSign">Charged Rod</label>
+                <select id="rodSign">
+                    <option value="-1">Negative rod (−20 nC)</option>
+                    <option value="1">Positive rod (+20 nC)</option>
+                </select>
+            </div>
+            <div class="control-group">
+                <label for="scopeMaterial">Electroscope Material</label>
+                <select id="scopeMaterial">
+                    <option value="metal">Metal (conductor)</option>
+                    <option value="plastic">Plastic (insulator)</option>
+                </select>
+            </div>
+            <div class="control-group">
+                <label for="rodDist">Rod Distance (cm)</label>
+                <div class="slider-container">
+                    <input type="range" id="rodDist" min="0" max="30" value="20" step="0.5">
+                </div>
+                <div class="value-display">
+                    <i class="fa-solid fa-left-right"></i>
+                    <span id="rodDistDisplay">20.0 cm</span>
+                </div>
+            </div>
+            <div class="btn-group">
+                <button class="btn btn-primary" id="touchBtn" type="button">
+                    <i class="fa-solid fa-hand-point-right"></i> Touch the Knob
+                </button>
+                <button class="btn btn-secondary" id="groundBtn" type="button" aria-pressed="false">
+                    <i class="fa-solid fa-plug"></i> Ground: OFF
+                </button>
+                <button class="btn btn-secondary btn-wide" id="rechargeBtn" type="button">
+                    <i class="fa-solid fa-bolt"></i> Recharge Rod
+                </button>
+            </div>
+            <div class="info-box">
+                <h4><i class="fa-solid fa-lightbulb"></i> Charging the electroscope</h4>
+                <p>Conduction: touch the knob with the rod. The electroscope gets the same sign as the rod.</p>
+                <p>Induction: bring the rod near, ground the knob, remove the ground, then move the rod away. The electroscope gets the opposite sign.</p>
+            </div>
+        </div>
+
+        <!-- Part 3: Coulomb's law -->
+        <div class="mode-part" data-part="coulomb" hidden>
+            <div class="control-group">
+                <label for="q1">Charge q₁ (nC)</label>
+                <div class="slider-container">
+                    <input type="range" id="q1" min="-60" max="60" value="50" step="5">
+                </div>
+                <div class="value-display">
+                    <i class="fa-solid fa-circle-plus"></i>
+                    <span id="q1Display">+50 nC</span>
+                </div>
+            </div>
+            <div class="control-group" id="q2Group">
+                <label for="q2">Charge q₂ (nC)</label>
+                <div class="slider-container">
+                    <input type="range" id="q2" min="-60" max="60" value="50" step="5">
+                </div>
+                <div class="value-display">
+                    <i class="fa-solid fa-circle-plus"></i>
+                    <span id="q2Display">+50 nC</span>
+                </div>
+            </div>
+            <div class="control-group">
+                <label for="ballMass">Mass of Hanging Sphere (g)</label>
+                <div class="slider-container">
+                    <input type="range" id="ballMass" min="0.5" max="5" value="1" step="0.1">
+                </div>
+                <div class="value-display">
+                    <i class="fa-solid fa-weight-hanging"></i>
+                    <span id="ballMassDisplay">1.0 g</span>
+                </div>
+            </div>
+            <div class="control-group">
+                <label for="ballDist">Stand Distance (cm)</label>
+                <div class="slider-container">
+                    <input type="range" id="ballDist" min="3" max="15" value="6" step="0.5">
+                </div>
+                <div class="value-display">
+                    <i class="fa-solid fa-left-right"></i>
+                    <span id="ballDistDisplay">6.0 cm</span>
+                </div>
+            </div>
+            <div class="control-group checkbox-group">
+                <label class="checkbox-label">
+                    <input type="checkbox" id="unknownQ">
+                    <span>Unknown charge q₂</span>
+                </label>
+                <label class="checkbox-label">
+                    <input type="checkbox" id="showField" checked>
+                    <span>Show field lines</span>
+                </label>
+            </div>
+            <div class="control-group guess-group" id="guessGroup" hidden>
+                <label for="guessInput">Your calculated q₂ (nC)</label>
+                <div class="guess-row">
+                    <input type="number" id="guessInput" step="1" placeholder="q₂ = ?">
+                    <button class="btn btn-secondary" id="checkBtn" type="button">Check</button>
+                </div>
+                <p class="guess-result" id="guessResult" aria-live="polite"></p>
+            </div>
+            <div class="info-box">
+                <h4><i class="fa-solid fa-lightbulb"></i> Measuring the force</h4>
+                <p class="formula tip-formula">F = mg tanφ</p>
+                <p>The thread angle φ gives the electric force. Then Coulomb's law gives the charge.</p>
+                <p class="formula tip-formula">q₂ = F r² / (k q₁)</p>
+            </div>
+        </div>
+
+        <div class="control-group checkbox-group common-checks">
+            <label class="checkbox-label">
+                <input type="checkbox" id="showGraphs" checked>
+                <span>Show Graphs</span>
+            </label>
+        </div>
+        <div class="btn-group">
+            <button class="btn btn-secondary btn-wide" id="resetBtn" type="button">
+                <i class="fa-solid fa-rotate-right"></i> Reset
+            </button>
+        </div>
+
+        <!-- Readouts (one card per part) -->
+        <div class="stats-section" data-part="friction">
+            <h4>Charging by Friction</h4>
+            <div class="stat-item"><span class="stat-label"><i class="fa-solid fa-grip-lines"></i> Rod charge</span><span class="stat-value" id="rodQStat">0.0 nC</span></div>
+            <div class="stat-item"><span class="stat-label"><i class="fa-solid fa-shirt"></i> Cloth charge</span><span class="stat-value" id="clothQStat">0.0 nC</span></div>
+            <div class="stat-item"><span class="stat-label"><i class="fa-solid fa-scale-balanced"></i> Total charge</span><span class="stat-value" id="totalQStat">0.0 nC</span></div>
+            <div class="stat-item"><span class="stat-label"><i class="fa-solid fa-atom"></i> Electrons moved</span><span class="stat-value" id="electronsStat">0</span></div>
+            <div class="stat-item"><span class="stat-label"><i class="fa-solid fa-layer-group"></i> Stage</span><span class="stat-value" id="frStageStat">Neutral</span></div>
+        </div>
+        <div class="stats-section" data-part="scope" hidden>
+            <h4>The Electroscope</h4>
+            <div class="stat-item"><span class="stat-label"><i class="fa-solid fa-circle"></i> Knob charge</span><span class="stat-value" id="knobStat">0.0 nC</span></div>
+            <div class="stat-item"><span class="stat-label"><i class="fa-solid fa-leaf"></i> Leaves charge</span><span class="stat-value" id="leavesStat">0.0 nC</span></div>
+            <div class="stat-item"><span class="stat-label"><i class="fa-solid fa-scale-balanced"></i> Net charge</span><span class="stat-value" id="scopeNetStat">0.0 nC</span></div>
+            <div class="stat-item"><span class="stat-label"><i class="fa-solid fa-angle-right"></i> Leaf angle</span><span class="stat-value" id="leafAngleStat">0.0°</span></div>
+            <div class="stat-item"><span class="stat-label"><i class="fa-solid fa-grip-lines"></i> Rod charge</span><span class="stat-value" id="rodQ2Stat">−20.0 nC</span></div>
+            <div class="stat-item"><span class="stat-label"><i class="fa-solid fa-layer-group"></i> Stage</span><span class="stat-value" id="methodStat">Neutral</span></div>
+        </div>
+        <div class="stats-section" data-part="coulomb" hidden>
+            <h4>Coulomb's Law</h4>
+            <div class="stat-item"><span class="stat-label"><i class="fa-solid fa-left-right"></i> Distance between centres (r)</span><span class="stat-value" id="rStat">—</span></div>
+            <div class="stat-item"><span class="stat-label"><i class="fa-solid fa-compass-drafting"></i> Thread angle (φ)</span><span class="stat-value" id="angleStat">—</span></div>
+            <div class="stat-item"><span class="stat-label"><i class="fa-solid fa-bolt"></i> Electric force (F)</span><span class="stat-value" id="forceStat">—</span></div>
+            <div class="stat-item"><span class="stat-label"><i class="fa-solid fa-weight-hanging"></i> Weight (mg)</span><span class="stat-value" id="weightStat">—</span></div>
+            <div class="stat-item"><span class="stat-label"><i class="fa-solid fa-equals"></i> F × r²</span><span class="stat-value" id="fr2Stat">—</span></div>
+            <div class="stat-item"><span class="stat-label"><i class="fa-solid fa-layer-group"></i> Force type</span><span class="stat-value" id="typeStat">—</span></div>
+        </div>
+    </div>
+</div>
+
+
+    
+    </div>
+    
+
+<div id="labSideSource" hidden>
+    <aside class="lab-side" id="labSide" data-slug="electrostatics">
+        <div class="lab-tabs" role="tablist" aria-label="Lab panels">
+            <button class="lab-tab" role="tab" id="tabControls" aria-selected="true" aria-controls="panelControls" type="button">Controls</button>
+            <button class="lab-tab" role="tab" id="tabNotebook" aria-selected="false" aria-controls="panelNotebook" type="button" tabindex="-1">Notebook</button>
+            <button class="lab-tab" role="tab" id="tabTheory" aria-selected="false" aria-controls="panelTheory" type="button" tabindex="-1">Theory</button>
+        </div>
+
+        <div class="lab-panel" id="panelControls" role="tabpanel" aria-labelledby="tabControls"></div>
+
+        <div class="lab-panel" id="panelNotebook" role="tabpanel" aria-labelledby="tabNotebook" hidden>
+            <section class="nb-block">
+                <p class="mono-label"><span>01</span> · <span>Hypothesis</span></p>
+                <label class="nb-q" for="nbHypothesis">Write your prediction before you test it.</label>
+                <div class="nb-hyp">
+                    <input id="nbHypothesis" type="text" maxlength="120" placeholder="Write your prediction…" autocomplete="off">
+                    
+                </div>
+                <p class="nb-hint mono-small">Write a prediction before you record a trial.</p>
+            </section>
+
+            <section class="nb-block">
+                <div class="nb-row">
+                    <p class="mono-label"><span>02</span> · <span>Trials</span></p>
+                    <div class="nb-buttons">
+                        <button class="pill-btn pill-primary" id="nbRecord" type="button"><i class="fa-solid fa-plus"></i> <span>Record trial</span></button>
+                        <button class="pill-btn" id="nbClear" type="button">Clear</button>
+                    </div>
+                </div>
+                <div class="nb-table-wrap">
+                    <table class="nb-table" id="nbTable"><thead></thead><tbody></tbody></table>
+                </div>
+                <p class="nb-empty mono-small" id="nbEmpty">No trials yet. Set the controls, run the experiment, then record a trial.</p>
+            </section>
+
+            <section class="nb-block">
+                <p class="mono-label"><span>03</span> · <span>Conclusion</span></p>
+                <label class="nb-q" for="nbConclusion">What did changing one variable do to the result?</label>
+                <textarea id="nbConclusion" rows="4" maxlength="1200" placeholder="Write your conclusion…"></textarea>
+                <p class="nb-hint mono-small">Your notebook is saved on this device.</p>
+            </section>
+        </div>
+
+        <div class="lab-panel" id="panelTheory" role="tabpanel" aria-labelledby="tabTheory" hidden>
+            <section class="nb-block">
+                <p class="mono-label">Governing law</p>
+                <div class="th-laws">
+                    <div class="th-law formula">F = k q₁q₂ / r²</div><div class="th-law formula">k = 8.99 × 10⁹ N·m²/C²</div><div class="th-law formula">q_total = constant</div>
+                </div>
+                <p class="th-text">Objects become charged when electrons move from one object to another. Rubbing a plastic rod with wool moves electrons onto the rod, so the rod becomes negative and the wool becomes equally positive. Charge is never created or destroyed.</p><p class="th-text">In a conductor electrons move freely, so a nearby charged rod can separate the charges (induction), and touching passes charge on (conduction). Grounding lets electrons flow to or from the Earth. In an insulator the charges cannot move.</p><p class="th-text">Two charged spheres push apart if their charges have the same sign and pull together if the signs are opposite. The force follows Coulomb’s law: doubling the distance makes the force four times smaller.</p>
+            </section>
+            <section class="nb-block">
+                <p class="mono-label">Variables</p>
+                <ul class="th-vars">
+                    <li><span class="th-sym formula">q₁, q₂</span><span>Charges of the two spheres</span></li><li><span class="th-sym formula">r</span><span>Distance between the centres</span></li><li><span class="th-sym formula">k</span><span>Coulomb constant</span></li><li><span class="th-sym formula">m</span><span>Mass of the hanging sphere</span></li><li><span class="th-sym formula">φ</span><span>Angle of the thread</span></li>
+                </ul>
+            </section>
+            <section class="nb-block">
+                <p class="mono-label">Try this</p>
+                <ol class="th-try">
+                    <li>Rub the plastic rod, then the glass rod, and compare the sign of the charge on the rod and on the cloth.</li><li>Charge the electroscope by induction: bring the rod near, ground it, remove the ground, then move the rod away.</li><li>Double the distance between the spheres and check that the force becomes four times smaller.</li>
+                </ol>
+                <button class="pill-btn th-ask" id="thAskTutor" type="button"><i class="fa-solid fa-wand-magic-sparkles"></i> <span>Ask the AI tutor to explain</span></button>
+            </section>
+        </div>
+    </aside>
+</div>
+    <div class="toast" id="labToast" role="status" aria-live="polite"></div>
+    
+
+    
+
+    
+    <!-- AI Lab Tutor (simulation pages only) -->
+    <div class="tutor" id="labTutor" data-lab-name="Static Electricity" data-lab-slug="electrostatics">
+        <button class="tutor-fab" id="tutorFab" type="button" aria-expanded="false" aria-controls="tutorPanel" title="AI Lab Tutor">
+            <i class="fa-solid fa-wand-magic-sparkles"></i>
+            <span>AI Lab Tutor</span>
+        </button>
+
+        <section class="tutor-panel" id="tutorPanel" role="dialog" aria-label="AI Lab Tutor" aria-hidden="true" inert>
+            <header class="tutor-header">
+                <div class="tutor-avatar"><i class="fa-solid fa-wand-magic-sparkles"></i></div>
+                <div class="tutor-heading">
+                    <span class="tutor-title">AI Lab Tutor</span>
+                    <span class="tutor-lab"><i class="fa-solid fa-bolt-lightning"></i> <span>Static Electricity</span></span>
+                </div>
+                <button class="tutor-close" id="tutorClose" type="button" aria-label="Close" title="Close">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </header>
+
+            <div class="tutor-chips">
+                <span class="tutor-chips-label">Quick questions</span>
+                <div class="tutor-chip-row">
+                    <button class="tutor-chip" type="button">Explain the main law of this experiment</button>
+                    <button class="tutor-chip" type="button">What happens when I change the variables?</button>
+                    <button class="tutor-chip" type="button">Real-world applications of this experiment</button>
+                </div>
+            </div>
+
+            <div class="tutor-body" id="tutorBody">
+                <div class="tutor-msg tutor-msg-bot tutor-welcome">Hi! I'm your AI Lab Tutor. Ask me about the science and equations behind this experiment — I can see the values currently set on your controls.</div>
+                <div class="tutor-log" id="tutorLog" data-i18n-skip aria-live="polite"></div>
+            </div>
+
+            <form class="tutor-input" id="tutorForm" autocomplete="off">
+                <textarea id="tutorInput" rows="1" maxlength="800" placeholder="Ask about this experiment…" aria-label="Ask about this experiment…"></textarea>
+                <button type="submit" class="tutor-send" id="tutorSend" aria-label="Send" title="Send">
+                    <i class="fa-solid fa-paper-plane"></i>
+                </button>
+            </form>
+            <p class="tutor-note">Answers are AI-generated — check important results against your textbook.</p>
+        </section>
+    </div>
+    
+
+    <script src="static/js/script.js"></script>
+    
+    <!-- Runs before the simulation script: builds the lab layout around the existing canvas and controls -->
+    <script src="static/js/lab-shell.js"></script>
+    
+    <script src="static/js/i18n.js"></script>
+    
+    <script src="static/js/electrostatics.js"></script>
+
+    
+</body>
+</html>

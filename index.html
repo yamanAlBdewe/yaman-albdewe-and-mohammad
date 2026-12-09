@@ -1,0 +1,480 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VX Simulator</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Geist+Mono:wght@400;500&family=STIX+Two+Text:ital,wght@1,400;1,500&family=Cairo:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="static/css/styles.css">
+    
+    
+    <link rel="icon" type="image/svg+xml" href="static/assets/logo.svg">
+    <script>
+        // Apply the saved language and light/dark mode before first paint (no flash).
+        // Text is translated by i18n.js; the mode button is wired in script.js.
+        try {
+            if (localStorage.getItem('vx-lang') === 'ar') {
+                document.documentElement.lang = 'ar';
+                document.documentElement.dir = 'rtl';          // Arabic: mirrored layout
+                document.documentElement.classList.add('lang-ar');
+            }
+            document.documentElement.setAttribute('data-mode', localStorage.getItem('vx-mode') === 'dark' ? 'dark' : 'light');
+        } catch (e) {}
+    </script>
+<style>#labTutor,#thAskTutor{display:none!important}</style>
+</head>
+<body data-theme="dark" class="page-landing">
+    
+
+    
+    
+    <nav class="site-nav">
+        <a href="index.html" class="brand" data-i18n-skip aria-label="VX Simulator home">
+            <img src="static/assets/logo.svg" class="brand-mark" alt="">
+            <span class="brand-name">VX Simulator</span>
+        </a>
+        <div class="site-links">
+            <a href="lab.html?d=physics">Physics</a>
+            <a href="index.html#elements">Elements</a>
+            <a href="lab.html">Experiments</a>
+        </div>
+        <div class="site-actions">
+            <button class="lang-toggle" id="langToggle" type="button" data-i18n-skip aria-label="Switch language">
+                <i class="fa-solid fa-globe"></i>
+                <span class="lang-label">عربي</span>
+            </button>
+            <button class="mode-toggle" id="modeToggle" type="button" data-i18n-skip aria-label="Switch to dark mode" title="Switch to dark mode"><i class="fa-solid fa-moon"></i></button>
+            <a href="lab.html" class="btn-dark btn-sm">Enter the lab</a>
+        </div>
+    </nav>
+    
+    
+
+    
+
+    
+<!-- ============ HERO ============ -->
+<header class="l-hero">
+    <div class="l-hero-copy">
+        <p class="eyebrow">Physics &amp; chemistry · simulated in real time</p>
+        <h1 class="display" data-i18n-html="landing.title">Don't just read about science. <span class="accent">Enter it.</span></h1>
+        <p class="lead">VX Simulator is a laboratory you can step inside: live simulations of the laws of nature, built to be pushed, tested and taken apart.</p>
+        <div class="cta-row">
+            <a class="btn-primary" href="lab.html"><span>Begin the journey</span> <i class="fa-solid fa-arrow-right"></i></a>
+            <a class="btn-ghost" href="#elements">Explore the elements</a>
+        </div>
+        <p class="credit-line"><span class="mono-label">Project credit</span> <span class="credit-name">Yaman and Mohammad STEM Project</span></p>
+    </div>
+    <div class="l-hero-art">
+        <svg class="atom " viewBox="0 0 520 520" aria-hidden="true">
+    <defs>
+    <radialGradient id="hero-blue" cx="35%" cy="30%" r="70%">
+        <stop offset="0" stop-color="#A9B3FF"/><stop offset="0.45" stop-color="#4656F2"/><stop offset="1" stop-color="#1F2AA8"/>
+    </radialGradient>
+    <radialGradient id="hero-white" cx="35%" cy="30%" r="70%">
+        <stop offset="0" stop-color="#FFFFFF"/><stop offset="0.6" stop-color="#E4E7F7"/><stop offset="1" stop-color="#A8AECF"/>
+    </radialGradient>
+    <radialGradient id="hero-dark" cx="35%" cy="30%" r="70%">
+        <stop offset="0" stop-color="#8E92A8"/><stop offset="0.5" stop-color="#3A3D52"/><stop offset="1" stop-color="#14151F"/>
+    </radialGradient>
+</defs>
+    <defs>
+        <radialGradient id="hero-halo" cx="50%" cy="50%" r="50%">
+            <stop offset="0" stop-color="#DCE0FF" stop-opacity="0.9"/>
+            <stop offset="1" stop-color="#DCE0FF" stop-opacity="0"/>
+        </radialGradient>
+    </defs>
+    <circle cx="260" cy="260" r="250" fill="url(#hero-halo)"/>
+    
+    <g transform="rotate(0 260 260)">
+        <ellipse cx="260" cy="260" rx="228" ry="78" fill="none" stroke="#3B4CF0" stroke-opacity="0.16" stroke-width="1.2"/>
+        <circle r="7" fill="url(#hero-blue)">
+            <animateMotion dur="6.0s" repeatCount="indefinite"
+                path="M32 260 a228 78 0 1 0 456 0 a228 78 0 1 0 -456 0"/>
+        </circle>
+    </g>
+    
+    <g transform="rotate(60 260 260)">
+        <ellipse cx="260" cy="260" rx="228" ry="78" fill="none" stroke="#3B4CF0" stroke-opacity="0.16" stroke-width="1.2"/>
+        <circle r="7" fill="url(#hero-blue)">
+            <animateMotion dur="7.7s" repeatCount="indefinite"
+                path="M32 260 a228 78 0 1 0 456 0 a228 78 0 1 0 -456 0"/>
+        </circle>
+    </g>
+    
+    <g transform="rotate(120 260 260)">
+        <ellipse cx="260" cy="260" rx="228" ry="78" fill="none" stroke="#3B4CF0" stroke-opacity="0.16" stroke-width="1.2"/>
+        <circle r="7" fill="url(#hero-blue)">
+            <animateMotion dur="9.4s" repeatCount="indefinite"
+                path="M32 260 a228 78 0 1 0 456 0 a228 78 0 1 0 -456 0"/>
+        </circle>
+    </g>
+    
+    <g class="atom-nucleus">
+        <circle cx="236" cy="238" r="26" fill="url(#hero-white)"/>
+        <circle cx="280" cy="230" r="26" fill="url(#hero-blue)"/>
+        <circle cx="258" cy="268" r="27" fill="url(#hero-blue)"/>
+        <circle cx="300" cy="266" r="25" fill="url(#hero-white)"/>
+        <circle cx="222" cy="280" r="25" fill="url(#hero-blue)"/>
+        <circle cx="262" cy="214" r="24" fill="url(#hero-white)"/>
+        <circle cx="244" cy="302" r="24" fill="url(#hero-white)"/>
+        <circle cx="288" cy="300" r="24" fill="url(#hero-blue)"/>
+        <circle cx="270" cy="246" r="23" fill="url(#hero-white)"/>
+        <circle cx="216" cy="248" r="21" fill="url(#hero-blue)"/>
+        <circle cx="304" cy="236" r="21" fill="url(#hero-white)"/>
+        <circle cx="262" cy="292" r="22" fill="url(#hero-blue)"/>
+    </g>
+</svg>
+        <div class="atom-legend mono-small">
+            <span><i class="dot dot-blue"></i>6 protons</span>
+            <span><i class="dot dot-white"></i>6 neutrons</span>
+            <span><i class="dot dot-blue"></i>6 electrons</span>
+        </div>
+    </div>
+    <a href="#idea" class="scroll-cue mono-small">Scroll to enter <i class="fa-solid fa-arrow-down"></i></a>
+</header>
+
+<!-- ============ THE IDEA ============ -->
+<section class="l-idea" id="idea">
+    <div class="l-idea-head">
+        <p class="eyebrow">01 · The idea</p>
+        <h2 class="display-2"><span>Every law of nature is an experiment waiting for a pair of hands.</span> <span class="soft">We built the laboratory and left the doors open.</span></h2>
+    </div>
+    <div class="l-pillars">
+        <div class="pillar">
+            <span class="mono-label">01</span>
+            <h3>Manipulate</h3>
+            <p>Drag a variable (length, angle, temperature, frequency) and watch the system answer instantly.</p>
+        </div>
+        <div class="pillar">
+            <span class="mono-label">02</span>
+            <h3>Observe</h3>
+            <p>Every frame is computed from first principles, so what you see is what the physics actually does.</p>
+        </div>
+        <div class="pillar">
+            <span class="mono-label">03</span>
+            <h3>Understand</h3>
+            <p>Each result is tied to the equation behind it, and an AI tutor is ready to explain every symbol.</p>
+        </div>
+    </div>
+    <div class="l-doors">
+        <a class="door door-physics" href="lab.html?d=physics">
+            <div class="door-art"><svg viewBox="0 0 400 260" aria-hidden="true" preserveAspectRatio="xMidYMid slice">
+    <defs>
+    <radialGradient id="door-p-glow" cx="50%" cy="50%" r="50%">
+        <stop offset="0" stop-color="#FFFFFF"/>
+        <stop offset="0.35" stop-color="#C9CFFF"/>
+        <stop offset="1" stop-color="#6E7BFF" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="door-p-ball" cx="35%" cy="30%" r="70%">
+        <stop offset="0" stop-color="#FFFFFF"/>
+        <stop offset="0.6" stop-color="#DADFFF"/>
+        <stop offset="1" stop-color="#9AA3E8"/>
+    </radialGradient>
+    <pattern id="door-p-grid" width="20" height="20" patternUnits="userSpaceOnUse">
+        <path d="M20 0H0V20" fill="none" stroke="#FFFFFF" stroke-opacity="0.05"/>
+    </pattern>
+</defs>
+    <rect width="400" height="260" fill="#0B1038"/>
+    <g transform="translate(20 -36)">
+    <g fill="none" stroke="#7C8CFF" stroke-opacity="0.35">
+        
+        <path d="M120 130 C 170 -14.0, 250 -14.0, 300 130"/>
+        
+        <path d="M120 130 C 170 34.0, 250 34.0, 300 130"/>
+        
+        <path d="M120 130 C 170 75.6, 250 75.6, 300 130"/>
+        
+        <path d="M120 130 C 170 110.8, 250 110.8, 300 130"/>
+        
+        <path d="M120 130 C 170 149.2, 250 149.2, 300 130"/>
+        
+        <path d="M120 130 C 170 184.4, 250 184.4, 300 130"/>
+        
+        <path d="M120 130 C 170 226.0, 250 226.0, 300 130"/>
+        
+        <path d="M120 130 C 170 274.0, 250 274.0, 300 130"/>
+        
+    </g>
+    <circle cx="120" cy="130" r="40" fill="url(#door-p-glow)"/><circle cx="120" cy="130" r="9" fill="#FFFFFF"/>
+    <circle cx="300" cy="130" r="30" fill="url(#door-p-glow)" opacity="0.7"/><circle cx="300" cy="130" r="7" fill="#C7CDFF"/>
+    </g>
+</svg></div>
+            <div class="door-copy">
+                <span class="mono-label">Laboratory 01</span>
+                <h3>Physics</h3>
+                <p>Motion, waves, fields and forces: the rules of how everything moves.</p>
+            </div>
+            <span class="door-go" aria-hidden="true"><i class="fa-solid fa-arrow-right"></i></span>
+        </a>
+        <a class="door door-chem" href="lab.html?d=chemistry">
+            <div class="door-art"><svg viewBox="0 0 400 260" aria-hidden="true" preserveAspectRatio="xMidYMid slice">
+    <defs>
+    <radialGradient id="door-c-blue" cx="35%" cy="30%" r="70%">
+        <stop offset="0" stop-color="#A9B3FF"/><stop offset="0.45" stop-color="#4656F2"/><stop offset="1" stop-color="#1F2AA8"/>
+    </radialGradient>
+    <radialGradient id="door-c-white" cx="35%" cy="30%" r="70%">
+        <stop offset="0" stop-color="#FFFFFF"/><stop offset="0.6" stop-color="#E4E7F7"/><stop offset="1" stop-color="#A8AECF"/>
+    </radialGradient>
+    <radialGradient id="door-c-dark" cx="35%" cy="30%" r="70%">
+        <stop offset="0" stop-color="#8E92A8"/><stop offset="0.5" stop-color="#3A3D52"/><stop offset="1" stop-color="#14151F"/>
+    </radialGradient>
+</defs>
+    <rect width="400" height="260" fill="#ECEDFB"/>
+    
+    
+    <g transform="translate(150 -24) scale(0.72)">
+    <g stroke="#9AA0D6" stroke-width="5" stroke-linecap="round">
+        
+        <line x1="200" y1="72" x2="250" y2="101"/>
+        <line x1="200" y1="72" x2="200" y2="30"/>
+        
+        <line x1="250" y1="101" x2="250" y2="159"/>
+        <line x1="250" y1="101" x2="288" y2="79"/>
+        
+        <line x1="250" y1="159" x2="200" y2="188"/>
+        <line x1="250" y1="159" x2="288" y2="181"/>
+        
+        <line x1="200" y1="188" x2="150" y2="159"/>
+        <line x1="200" y1="188" x2="200" y2="230"/>
+        
+        <line x1="150" y1="159" x2="150" y2="101"/>
+        <line x1="150" y1="159" x2="112" y2="181"/>
+        
+        <line x1="150" y1="101" x2="200" y2="72"/>
+        <line x1="150" y1="101" x2="112" y2="79"/>
+        
+    </g>
+    <circle cx="200" cy="30" r="13" fill="url(#door-c-white)"/><circle cx="288" cy="79" r="13" fill="url(#door-c-white)"/><circle cx="288" cy="181" r="13" fill="url(#door-c-white)"/><circle cx="200" cy="230" r="13" fill="url(#door-c-white)"/><circle cx="112" cy="181" r="13" fill="url(#door-c-white)"/><circle cx="112" cy="79" r="13" fill="url(#door-c-white)"/>
+    <circle cx="200" cy="72" r="19" fill="url(#door-c-dark)"/><circle cx="250" cy="101" r="19" fill="url(#door-c-dark)"/><circle cx="250" cy="159" r="19" fill="url(#door-c-dark)"/><circle cx="200" cy="188" r="19" fill="url(#door-c-dark)"/><circle cx="150" cy="159" r="19" fill="url(#door-c-dark)"/><circle cx="150" cy="101" r="19" fill="url(#door-c-dark)"/>
+    </g>
+</svg></div>
+            <div class="door-copy">
+                <span class="mono-label">Laboratory 02</span>
+                <h3>Chemistry</h3>
+                <p>Gases, elements and the particles that everything is made of.</p>
+            </div>
+            <span class="door-go" aria-hidden="true"><i class="fa-solid fa-arrow-right"></i></span>
+        </a>
+    </div>
+</section>
+
+<!-- ============ CHAPTER 01: FORCES (interactive electric field) ============ -->
+<section class="l-forces band-dark" id="physics">
+    <canvas class="field-canvas" id="fieldCanvas" aria-label="Interactive electric field. Drag the two charges."></canvas>
+    <div class="l-forces-copy">
+        <p class="eyebrow on-dark">Chapter 01 · Physics</p>
+        <h2 class="display-2 on-dark"><span>The forces are invisible.</span> <span class="soft">Until now.</span></h2>
+        <p class="lead on-dark">Electric field lines traced live from Coulomb's law. Drag the charges, swap their signs and watch space reorganise itself around them.</p>
+        <div class="seg seg-dark" role="group" aria-label="Charge signs">
+            <button type="button" data-mode="opposite" aria-pressed="true">Opposite charges</button>
+            <button type="button" data-mode="like" aria-pressed="false">Like charges</button>
+        </div>
+    </div>
+    <div class="formula-card on-dark">
+        <span class="mono-label">Coulomb's law</span>
+        <div class="formula formula-lg">F = kq₁q₂ / r²</div>
+        <span class="mono-small formula" id="fieldReadout">r = 0.40 m · F = 0.056 N</span>
+    </div>
+    <div class="topic-row">
+        <a href="lab.html?d=physics" class="mono-label">Mechanics</a>
+        <a href="waves.html" class="mono-label">Waves</a>
+        <a href="capacitor.html" class="mono-label">Electricity</a>
+        <a href="gaslaws.html" class="mono-label">Thermodynamics</a>
+        <a href="titration.html" class="mono-label">Acids &amp; Bases</a>
+    </div>
+</section>
+
+<!-- ============ EXPERIMENT 01: PENDULUM (live mini-lab) ============ -->
+<section class="l-pendulum band-dark">
+    <div class="l-pend-head">
+        <div>
+            <p class="eyebrow on-dark">Experiment 01 · Mechanics</p>
+            <h2 class="display-3 on-dark">The simple pendulum</h2>
+        </div>
+        <p class="on-dark small-copy">Solved live with fourth-order Runge–Kutta integration. Change the planet, the length or the release angle: the period is calculated, never animated.</p>
+    </div>
+    <div class="mini-lab">
+        <div class="mini-stage">
+            <canvas id="miniPendulum" aria-label="Live pendulum simulation"></canvas>
+            <div class="mini-hud mono-small formula" id="mpHud">t 0.00 s · θ 30.0° · ω 0.00 rad/s</div>
+        </div>
+        <div class="mini-panel">
+            <span class="mono-label">Gravity</span>
+            <div class="seg seg-dark seg-sm" role="group" aria-label="Planet">
+                <button type="button" data-g="1.62" aria-pressed="false">Moon</button>
+                <button type="button" data-g="9.81" aria-pressed="true">Earth</button>
+                <button type="button" data-g="24.79" aria-pressed="false">Jupiter</button>
+            </div>
+            <label class="mini-field"><span>Length</span> <output class="formula" id="mpLenOut">1.60 m</output>
+                <input type="range" id="mpLen" min="0.3" max="3" step="0.05" value="1.6"></label>
+            <label class="mini-field"><span>Release angle</span> <output class="formula" id="mpAngOut">30°</output>
+                <input type="range" id="mpAng" min="5" max="80" step="1" value="30"></label>
+            <label class="mini-field"><span>Air damping</span> <output class="formula" id="mpDampOut">0.02 s⁻¹</output>
+                <input type="range" id="mpDamp" min="0" max="0.5" step="0.01" value="0.02"></label>
+            <div class="mini-readouts">
+                <div><span class="mono-label">Period · measured</span><b class="formula" id="mpMeasured">— s</b></div>
+                <div><span class="mono-label">Period · theory</span><b class="formula accent" id="mpTheory">2.54 s</b></div>
+                <div><span class="mono-label">Frequency</span><b class="formula" id="mpFreq">0.394 Hz</b></div>
+                <div><span class="mono-label">Difference</span><b class="formula" id="mpDiff">—</b></div>
+            </div>
+            <div class="formula-card on-dark compact">
+                <div class="formula formula-md">T = 2π√(L/g)</div>
+                <span class="mono-small formula" id="mpSub">= 2π√(1.60 / 9.81) = 2.54 s</span>
+            </div>
+            <button type="button" class="btn-light btn-block" id="mpRelease"><span>Release from θ₀</span> <i class="fa-solid fa-play"></i></button>
+            <a class="link-arrow on-dark" href="pendulum.html"><span>Open the full lab</span> <i class="fa-solid fa-arrow-right"></i></a>
+        </div>
+    </div>
+</section>
+
+<!-- ============ CHAPTER 02: THE ELEMENTS ============ -->
+<section class="l-elements" id="elements">
+    <div class="l-el-head">
+        <div>
+            <p class="eyebrow">Chapter 02 · The elements</p>
+            <h2 class="display-2"><span>Every element.</span> <span class="soft">One living table.</span></h2>
+        </div>
+        <p class="lead small-copy">All 118 known elements, arranged by atomic number and electron structure. Point at any element to bring it forward.</p>
+    </div>
+    <div class="el-filters" role="group" aria-label="Filter elements">
+        <button type="button" class="chip" data-f="all" aria-pressed="true">All</button>
+        <button type="button" class="chip" data-f="metal" aria-pressed="false"><i class="dot dot-blue"></i>Metals</button>
+        <button type="button" class="chip" data-f="metalloid" aria-pressed="false"><i class="dot dot-lav"></i>Metalloids</button>
+        <button type="button" class="chip" data-f="nonmetal" aria-pressed="false"><i class="dot dot-white"></i>Nonmetals</button>
+        <button type="button" class="chip" data-f="noble" aria-pressed="false"><i class="dot dot-dark"></i>Noble gases</button>
+    </div>
+    <div class="ptable-scroll">
+        <div class="ptable" id="ptable" data-i18n-skip>
+            <div class="el-detail" id="elDetail" aria-live="polite"></div>
+        </div>
+    </div>
+</section>
+
+<!-- ============ FINAL CALL ============ -->
+<section class="l-final band-dark">
+    <div class="final-atom"><svg class="atom atom-sm" viewBox="0 0 520 520" aria-hidden="true">
+    <defs>
+    <radialGradient id="final-blue" cx="35%" cy="30%" r="70%">
+        <stop offset="0" stop-color="#A9B3FF"/><stop offset="0.45" stop-color="#4656F2"/><stop offset="1" stop-color="#1F2AA8"/>
+    </radialGradient>
+    <radialGradient id="final-white" cx="35%" cy="30%" r="70%">
+        <stop offset="0" stop-color="#FFFFFF"/><stop offset="0.6" stop-color="#E4E7F7"/><stop offset="1" stop-color="#A8AECF"/>
+    </radialGradient>
+    <radialGradient id="final-dark" cx="35%" cy="30%" r="70%">
+        <stop offset="0" stop-color="#8E92A8"/><stop offset="0.5" stop-color="#3A3D52"/><stop offset="1" stop-color="#14151F"/>
+    </radialGradient>
+</defs>
+    <defs>
+        <radialGradient id="final-halo" cx="50%" cy="50%" r="50%">
+            <stop offset="0" stop-color="#DCE0FF" stop-opacity="0.9"/>
+            <stop offset="1" stop-color="#DCE0FF" stop-opacity="0"/>
+        </radialGradient>
+    </defs>
+    <circle cx="260" cy="260" r="250" fill="url(#final-halo)"/>
+    
+    <g transform="rotate(0 260 260)">
+        <ellipse cx="260" cy="260" rx="228" ry="78" fill="none" stroke="#3B4CF0" stroke-opacity="0.16" stroke-width="1.2"/>
+        <circle r="7" fill="url(#final-blue)">
+            <animateMotion dur="6.0s" repeatCount="indefinite"
+                path="M32 260 a228 78 0 1 0 456 0 a228 78 0 1 0 -456 0"/>
+        </circle>
+    </g>
+    
+    <g transform="rotate(60 260 260)">
+        <ellipse cx="260" cy="260" rx="228" ry="78" fill="none" stroke="#3B4CF0" stroke-opacity="0.16" stroke-width="1.2"/>
+        <circle r="7" fill="url(#final-blue)">
+            <animateMotion dur="7.7s" repeatCount="indefinite"
+                path="M32 260 a228 78 0 1 0 456 0 a228 78 0 1 0 -456 0"/>
+        </circle>
+    </g>
+    
+    <g transform="rotate(120 260 260)">
+        <ellipse cx="260" cy="260" rx="228" ry="78" fill="none" stroke="#3B4CF0" stroke-opacity="0.16" stroke-width="1.2"/>
+        <circle r="7" fill="url(#final-blue)">
+            <animateMotion dur="9.4s" repeatCount="indefinite"
+                path="M32 260 a228 78 0 1 0 456 0 a228 78 0 1 0 -456 0"/>
+        </circle>
+    </g>
+    
+    <g class="atom-nucleus">
+        <circle cx="236" cy="238" r="26" fill="url(#final-white)"/>
+        <circle cx="280" cy="230" r="26" fill="url(#final-blue)"/>
+        <circle cx="258" cy="268" r="27" fill="url(#final-blue)"/>
+        <circle cx="300" cy="266" r="25" fill="url(#final-white)"/>
+        <circle cx="222" cy="280" r="25" fill="url(#final-blue)"/>
+        <circle cx="262" cy="214" r="24" fill="url(#final-white)"/>
+        <circle cx="244" cy="302" r="24" fill="url(#final-white)"/>
+        <circle cx="288" cy="300" r="24" fill="url(#final-blue)"/>
+        <circle cx="270" cy="246" r="23" fill="url(#final-white)"/>
+        <circle cx="216" cy="248" r="21" fill="url(#final-blue)"/>
+        <circle cx="304" cy="236" r="21" fill="url(#final-white)"/>
+        <circle cx="262" cy="292" r="22" fill="url(#final-blue)"/>
+    </g>
+</svg></div>
+    <p class="eyebrow on-dark">The laboratory is open</p>
+    <h2 class="display on-dark" data-i18n-html="landing.final">Don't just read about science. <span class="accent-light">Enter it.</span></h2>
+    <p class="lead on-dark">Interact with it. Question it. Then understand it, for good.</p>
+    <div class="cta-row center">
+        <a class="btn-light" href="lab.html">Enter the lab</a>
+        <a class="btn-ghost-dark" href="#elements">Explore the elements</a>
+    </div>
+</section>
+
+
+    
+
+    
+    <footer class="site-footer">
+        <div class="footer-top">
+            <div class="footer-brand">
+                <a href="index.html" class="brand" data-i18n-skip>
+                    <img src="static/assets/logo.svg" class="brand-mark" alt="">
+                    <span class="brand-name">VX Simulator</span>
+                </a>
+                <p>Physics and chemistry simulations you can step inside.</p>
+            </div>
+            <div class="footer-col">
+                <span class="mono-label">Physics</span>
+                <a href="lab.html?d=physics">Mechanics</a>
+                <a href="waves.html">Waves</a>
+                <a href="capacitor.html">Electricity</a>
+                <a href="electrostatics.html">Static electricity</a>
+            </div>
+            <div class="footer-col">
+                <span class="mono-label">Chemistry</span>
+                <a href="index.html#elements">Periodic table</a>
+                <a href="gaslaws.html">Gas laws</a>
+                <a href="titration.html">Acid–base titration</a>
+            </div>
+            <div class="footer-col">
+                <span class="mono-label">The Lab</span>
+                <a href="lab.html">All experiments</a>
+                <a href="pendulum.html">The simple pendulum</a>
+                <a href="ballistic.html">Ballistic pendulum</a>
+                <a href="work.html">Work, energy and power</a>
+                <a href="coaster.html">Energy roller coaster</a>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <span class="mono-label">© 2026 VX Simulator · Yaman and Mohammad STEM Project</span>
+            <span class="mono-label">Simulation engine adapted from the open-source Ziks physics simulator by Saurabh Tiwari.</span>
+        </div>
+    </footer>
+    
+
+    
+
+    <script src="static/js/script.js"></script>
+    
+    <script src="static/js/i18n.js"></script>
+    
+    
+    <script src="static/js/landing.js"></script>
+
+    
+</body>
+</html>

@@ -1,0 +1,1196 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Lab - VX Simulator</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Geist+Mono:wght@400;500&family=STIX+Two+Text:ital,wght@1,400;1,500&family=Cairo:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="static/css/styles.css">
+    
+    
+    <link rel="icon" type="image/svg+xml" href="static/assets/logo.svg">
+    <script>
+        // Apply the saved language and light/dark mode before first paint (no flash).
+        // Text is translated by i18n.js; the mode button is wired in script.js.
+        try {
+            if (localStorage.getItem('vx-lang') === 'ar') {
+                document.documentElement.lang = 'ar';
+                document.documentElement.dir = 'rtl';          // Arabic: mirrored layout
+                document.documentElement.classList.add('lang-ar');
+            }
+            document.documentElement.setAttribute('data-mode', localStorage.getItem('vx-mode') === 'dark' ? 'dark' : 'light');
+        } catch (e) {}
+    </script>
+<style>#labTutor,#thAskTutor{display:none!important}</style>
+</head>
+<body data-theme="dark" class="page-lab">
+    
+
+    
+    
+<nav class="site-nav lab-topbar">
+    <div class="topbar-left">
+        <a href="index.html" class="brand" data-i18n-skip aria-label="VX Simulator home">
+            <img src="static/assets/logo.svg" class="brand-mark" alt="">
+            <span class="brand-name">VX Simulator</span>
+        </a>
+        <span class="mono-label topbar-tag">The Lab</span>
+    </div>
+    <div class="site-actions">
+        <button class="lang-toggle" id="langToggle" type="button" data-i18n-skip aria-label="Switch language">
+            <i class="fa-solid fa-globe"></i>
+            <span class="lang-label">عربي</span>
+        </button>
+        <button class="mode-toggle" id="modeToggle" type="button" data-i18n-skip aria-label="Switch to dark mode" title="Switch to dark mode"><i class="fa-solid fa-moon"></i></button>
+        <a href="index.html" class="pill-btn"><i class="fa-solid fa-arrow-left"></i> <span>Exit the lab</span></a>
+    </div>
+</nav>
+
+    
+
+    
+
+    
+
+
+<header class="c-hero">
+    <div class="c-hero-copy">
+        <p class="eyebrow">Welcome to the lab</p>
+        <h1 class="display" data-i18n-html="lab.title">Choose an experiment. <span class="soft">Then change everything.</span></h1>
+        <p class="lead">Every experiment is a live simulation. Pick one, take hold of its variables and watch the laws of nature answer in real time.</p>
+        <label class="search">
+            <i class="fa-solid fa-magnifying-glass"></i>
+            <input type="search" id="labSearch" placeholder="Search experiments, variables or equations" aria-label="Search experiments, variables or equations" autocomplete="off">
+        </label>
+    </div>
+    <div class="c-hero-art"><svg class="glass" viewBox="0 0 420 460" aria-hidden="true">
+    <defs>
+    <radialGradient id="gs-blue" cx="35%" cy="30%" r="70%">
+        <stop offset="0" stop-color="#A9B3FF"/><stop offset="0.45" stop-color="#4656F2"/><stop offset="1" stop-color="#1F2AA8"/>
+    </radialGradient>
+    <radialGradient id="gs-white" cx="35%" cy="30%" r="70%">
+        <stop offset="0" stop-color="#FFFFFF"/><stop offset="0.6" stop-color="#E4E7F7"/><stop offset="1" stop-color="#A8AECF"/>
+    </radialGradient>
+    <radialGradient id="gs-dark" cx="35%" cy="30%" r="70%">
+        <stop offset="0" stop-color="#8E92A8"/><stop offset="0.5" stop-color="#3A3D52"/><stop offset="1" stop-color="#14151F"/>
+    </radialGradient>
+</defs>
+    <defs>
+        <radialGradient id="gs-glass" cx="42%" cy="36%" r="62%">
+            <stop offset="0" stop-color="#FFFFFF" stop-opacity="0.95"/>
+            <stop offset="0.55" stop-color="#E3E6FF" stop-opacity="0.75"/>
+            <stop offset="1" stop-color="#AEB6FF" stop-opacity="0.85"/>
+        </radialGradient>
+        <linearGradient id="gs-base" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#F2F3FF"/><stop offset="1" stop-color="#B9BFEA"/>
+        </linearGradient>
+    </defs>
+    <ellipse cx="210" cy="410" rx="92" ry="20" fill="#C9CEF2"/>
+    <path d="M140 372 L280 372 L270 404 L150 404 Z" fill="url(#gs-base)"/>
+    <ellipse cx="210" cy="372" rx="70" ry="12" fill="#F4F5FF"/>
+    <circle cx="210" cy="200" r="170" fill="url(#gs-glass)"/>
+    <g class="glass-molecules">
+        <circle cx="160" cy="130" r="20" fill="url(#gs-white)"/><circle cx="196" cy="112" r="14" fill="url(#gs-blue)"/>
+        <circle cx="236" cy="150" r="24" fill="url(#gs-dark)"/><circle cx="270" cy="124" r="16" fill="url(#gs-white)"/>
+        <circle cx="140" cy="192" r="22" fill="url(#gs-dark)"/><circle cx="186" cy="182" r="18" fill="url(#gs-blue)"/>
+        <circle cx="232" cy="206" r="20" fill="url(#gs-blue)"/><circle cx="284" cy="196" r="22" fill="url(#gs-dark)"/>
+        <circle cx="170" cy="246" r="18" fill="url(#gs-white)"/><circle cx="214" cy="262" r="16" fill="url(#gs-blue)"/>
+        <circle cx="262" cy="250" r="18" fill="url(#gs-white)"/><circle cx="300" cy="240" r="12" fill="url(#gs-blue)"/>
+        <circle cx="118" cy="232" r="12" fill="url(#gs-blue)"/><circle cx="230" cy="296" r="13" fill="url(#gs-white)"/>
+    </g>
+    <ellipse cx="160" cy="98" rx="56" ry="26" fill="#FFFFFF" opacity="0.55" transform="rotate(-28 160 98)"/>
+</svg></div>
+</header>
+
+<div class="c-bar">
+    <div class="chips" role="group" aria-label="Filter by subject">
+        <button type="button" class="chip" data-d="all" aria-pressed="true"><span>All</span> <span class="chip-count">21</span></button>
+        <button type="button" class="chip" data-d="physics" aria-pressed="false"><span>Physics</span> <span class="chip-count">14</span></button>
+        <button type="button" class="chip" data-d="chemistry" aria-pressed="false"><span>Chemistry</span> <span class="chip-count">7</span></button>
+    </div>
+    <label class="level-select">
+        <span class="mono-label">Level</span>
+        <select id="levelFilter" aria-label="Level">
+            <option value="all">All levels</option>
+            <option value="Foundation">Foundation</option>
+            <option value="Intermediate">Intermediate</option>
+            <option value="Advanced">Advanced</option>
+        </select>
+    </label>
+</div>
+<p class="mono-small c-count" id="labCount">21 experiments</p>
+
+<main class="c-grid" id="labGrid">
+    
+    <a href="projectile.html" class="x-card" data-d="physics" data-level="Foundation"
+       data-search="Projectile Motion Mechanics Physics R = v₀² sin2θ / g θ v₀ h g">
+        <div class="x-art">
+            
+
+<svg viewBox="0 0 320 180" role="img" aria-label="projectile illustration">
+    <defs>
+    <radialGradient id="a-projectile-glow" cx="50%" cy="50%" r="50%">
+        <stop offset="0" stop-color="#FFFFFF"/>
+        <stop offset="0.35" stop-color="#C9CFFF"/>
+        <stop offset="1" stop-color="#6E7BFF" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="a-projectile-ball" cx="35%" cy="30%" r="70%">
+        <stop offset="0" stop-color="#FFFFFF"/>
+        <stop offset="0.6" stop-color="#DADFFF"/>
+        <stop offset="1" stop-color="#9AA3E8"/>
+    </radialGradient>
+    <pattern id="a-projectile-grid" width="20" height="20" patternUnits="userSpaceOnUse">
+        <path d="M20 0H0V20" fill="none" stroke="#FFFFFF" stroke-opacity="0.05"/>
+    </pattern>
+</defs>
+    <rect width="320" height="180" fill="#0B1038"/>
+    <rect width="320" height="180" fill="url(#a-projectile-grid)"/>
+    
+        <path d="M24 150 Q150 -10 286 150" fill="none" stroke="#7C8CFF" stroke-width="1.6" stroke-dasharray="3 5"/>
+        <line x1="10" y1="150" x2="310" y2="150" stroke="#FFFFFF" stroke-opacity="0.25"/>
+        <circle cx="58" cy="104" r="14" fill="url(#a-projectile-glow)"/>
+        <circle cx="58" cy="104" r="5" fill="url(#a-projectile-ball)"/>
+        <path d="M44 150 A 20 20 0 0 0 38 135" fill="none" stroke="#C7CDFF" stroke-opacity="0.7"/>
+        <text x="50" y="140" font-family="Geist Mono, monospace" font-size="10" fill="#A3A9D6">θ = 30°</text>
+    
+</svg>
+
+            <span class="x-badge mono-label">Physics</span>
+            <span class="x-level mono-label"><i class="lvl lvl-foundation" aria-hidden="true"><b></b><b></b><b></b></i><span>Foundation</span></span>
+        </div>
+        <div class="x-body">
+            <h3>Projectile Motion</h3>
+            <p data-i18n="sim.projectile.desc">Investigate two-dimensional kinematics by varying the launch angle, initial velocity, release height and gravitational acceleration, then compare the measured range, maximum height and time of flight with theoretical predictions.</p>
+            <div class="x-controls">
+                <span class="mono-label">You control</span>
+                <span class="var-chip formula">θ</span><span class="var-chip formula">v₀</span><span class="var-chip formula">h</span><span class="var-chip formula">g</span>
+            </div>
+            <div class="x-foot">
+                <span class="formula x-formula">R = v₀² sin2θ / g</span>
+                <span class="x-go" aria-hidden="true"><i class="fa-solid fa-arrow-right"></i></span>
+            </div>
+        </div>
+    </a>
+    
+    <a href="force.html" class="x-card" data-d="physics" data-level="Foundation"
+       data-search="Force Engine Mechanics Physics ΣF = ma m F μ θ">
+        <div class="x-art">
+            
+
+<svg viewBox="0 0 320 180" role="img" aria-label="force illustration">
+    <defs>
+    <radialGradient id="a-force-glow" cx="50%" cy="50%" r="50%">
+        <stop offset="0" stop-color="#FFFFFF"/>
+        <stop offset="0.35" stop-color="#C9CFFF"/>
+        <stop offset="1" stop-color="#6E7BFF" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="a-force-ball" cx="35%" cy="30%" r="70%">
+        <stop offset="0" stop-color="#FFFFFF"/>
+        <stop offset="0.6" stop-color="#DADFFF"/>
+        <stop offset="1" stop-color="#9AA3E8"/>
+    </radialGradient>
+    <pattern id="a-force-grid" width="20" height="20" patternUnits="userSpaceOnUse">
+        <path d="M20 0H0V20" fill="none" stroke="#FFFFFF" stroke-opacity="0.05"/>
+    </pattern>
+</defs>
+    <rect width="320" height="180" fill="#0B1038"/>
+    <rect width="320" height="180" fill="url(#a-force-grid)"/>
+    
+        <path d="M30 150 L290 150 L290 70 Z" fill="#141A4A" stroke="#3A4596"/>
+        <g transform="rotate(-17 180 112)">
+            <rect x="160" y="92" width="44" height="30" rx="3" fill="#1E2766" stroke="#7C8CFF"/>
+            <line x1="182" y1="92" x2="182" y2="52" stroke="#7C8CFF" stroke-width="2"/><path d="M182 48 l-4 7 h8 z" fill="#7C8CFF"/>
+            <line x1="204" y1="107" x2="246" y2="107" stroke="#FFFFFF" stroke-width="2"/><path d="M250 107 l-7 -4 v8 z" fill="#FFFFFF"/>
+        </g>
+        <line x1="186" y1="118" x2="186" y2="166" stroke="#F28B82" stroke-width="2"/><path d="M186 170 l-4 -7 h8 z" fill="#F28B82"/>
+    
+</svg>
+
+            <span class="x-badge mono-label">Physics</span>
+            <span class="x-level mono-label"><i class="lvl lvl-foundation" aria-hidden="true"><b></b><b></b><b></b></i><span>Foundation</span></span>
+        </div>
+        <div class="x-body">
+            <h3>Force Engine</h3>
+            <p data-i18n="sim.force.desc">Apply forces to one or more blocks on a surface of adjustable angle and friction coefficient, and analyse the resulting net force, acceleration and free-body diagram in terms of Newton&#39;s laws of motion.</p>
+            <div class="x-controls">
+                <span class="mono-label">You control</span>
+                <span class="var-chip formula">m</span><span class="var-chip formula">F</span><span class="var-chip formula">μ</span><span class="var-chip formula">θ</span>
+            </div>
+            <div class="x-foot">
+                <span class="formula x-formula">ΣF = ma</span>
+                <span class="x-go" aria-hidden="true"><i class="fa-solid fa-arrow-right"></i></span>
+            </div>
+        </div>
+    </a>
+    
+    <a href="work.html" class="x-card" data-d="physics" data-level="Intermediate"
+       data-search="Work, Energy &amp; Power Mechanics Physics W = Fd cosθ F θ d μ">
+        <div class="x-art">
+            
+
+<svg viewBox="0 0 320 180" role="img" aria-label="work illustration">
+    <defs>
+    <radialGradient id="a-work-glow" cx="50%" cy="50%" r="50%">
+        <stop offset="0" stop-color="#FFFFFF"/>
+        <stop offset="0.35" stop-color="#C9CFFF"/>
+        <stop offset="1" stop-color="#6E7BFF" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="a-work-ball" cx="35%" cy="30%" r="70%">
+        <stop offset="0" stop-color="#FFFFFF"/>
+        <stop offset="0.6" stop-color="#DADFFF"/>
+        <stop offset="1" stop-color="#9AA3E8"/>
+    </radialGradient>
+    <pattern id="a-work-grid" width="20" height="20" patternUnits="userSpaceOnUse">
+        <path d="M20 0H0V20" fill="none" stroke="#FFFFFF" stroke-opacity="0.05"/>
+    </pattern>
+</defs>
+    <rect width="320" height="180" fill="#0B1038"/>
+    <rect width="320" height="180" fill="url(#a-work-grid)"/>
+    
+        <line x1="10" y1="140" x2="310" y2="140" stroke="#FFFFFF" stroke-opacity="0.3"/>
+        <line x1="40" y1="140" x2="40" y2="146" stroke="#FFFFFF" stroke-opacity="0.3"/><line x1="90" y1="140" x2="90" y2="146" stroke="#FFFFFF" stroke-opacity="0.3"/><line x1="140" y1="140" x2="140" y2="146" stroke="#FFFFFF" stroke-opacity="0.3"/><line x1="190" y1="140" x2="190" y2="146" stroke="#FFFFFF" stroke-opacity="0.3"/><line x1="240" y1="140" x2="240" y2="146" stroke="#FFFFFF" stroke-opacity="0.3"/><line x1="290" y1="140" x2="290" y2="146" stroke="#FFFFFF" stroke-opacity="0.3"/>
+        <rect x="70" y="100" width="56" height="40" rx="3" fill="#B07A45"/>
+        <rect x="70" y="100" width="56" height="40" rx="3" fill="none" stroke="#E2B07A" stroke-opacity="0.7"/>
+        <line x1="126" y1="104" x2="196" y2="72" stroke="#C7CDFF" stroke-width="1.5"/>
+        <circle cx="214" cy="56" r="8" fill="#C7CDFF"/>
+        <path d="M212 64 L206 104 M206 104 L196 140 M206 104 L220 140 M210 76 L196 72" stroke="#C7CDFF" stroke-width="3" stroke-linecap="round" fill="none"/>
+        <line x1="98" y1="120" x2="160" y2="120" stroke="#51CF66" stroke-width="2" stroke-dasharray="4 3"/><path d="M166 120 l-7 -4 v8 z" fill="#51CF66"/>
+        <line x1="76" y1="136" x2="44" y2="136" stroke="#FF8A8A" stroke-width="2"/><path d="M38 136 l7 -4 v8 z" fill="#FF8A8A"/>
+        <text x="236" y="40" font-family="Geist Mono, monospace" font-size="10" fill="#A3A9D6">W = Fd cosθ</text>
+    
+</svg>
+
+            <span class="x-badge mono-label">Physics</span>
+            <span class="x-level mono-label"><i class="lvl lvl-intermediate" aria-hidden="true"><b></b><b></b><b></b></i><span>Intermediate</span></span>
+        </div>
+        <div class="x-body">
+            <h3>Work, Energy &amp; Power</h3>
+            <p data-i18n="sim.work.desc">Pull a crate with a rope at an angle or launch it with a spring, and watch the work done by each force add up to the change in kinetic energy, while the force–distance and power–time graphs build up live.</p>
+            <div class="x-controls">
+                <span class="mono-label">You control</span>
+                <span class="var-chip formula">F</span><span class="var-chip formula">θ</span><span class="var-chip formula">d</span><span class="var-chip formula">μ</span>
+            </div>
+            <div class="x-foot">
+                <span class="formula x-formula">W = Fd cosθ</span>
+                <span class="x-go" aria-hidden="true"><i class="fa-solid fa-arrow-right"></i></span>
+            </div>
+        </div>
+    </a>
+    
+    <a href="coaster.html" class="x-card" data-d="physics" data-level="Intermediate"
+       data-search="Energy Roller Coaster Mechanics Physics ½mv² + mgh = E h m μ g">
+        <div class="x-art">
+            
+
+<svg viewBox="0 0 320 180" role="img" aria-label="coaster illustration">
+    <defs>
+    <radialGradient id="a-coaster-glow" cx="50%" cy="50%" r="50%">
+        <stop offset="0" stop-color="#FFFFFF"/>
+        <stop offset="0.35" stop-color="#C9CFFF"/>
+        <stop offset="1" stop-color="#6E7BFF" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="a-coaster-ball" cx="35%" cy="30%" r="70%">
+        <stop offset="0" stop-color="#FFFFFF"/>
+        <stop offset="0.6" stop-color="#DADFFF"/>
+        <stop offset="1" stop-color="#9AA3E8"/>
+    </radialGradient>
+    <pattern id="a-coaster-grid" width="20" height="20" patternUnits="userSpaceOnUse">
+        <path d="M20 0H0V20" fill="none" stroke="#FFFFFF" stroke-opacity="0.05"/>
+    </pattern>
+</defs>
+    <rect width="320" height="180" fill="#0B1038"/>
+    <rect width="320" height="180" fill="url(#a-coaster-grid)"/>
+    
+        <path d="M14 46 C 40 46, 50 140, 86 140 C 116 140, 120 84, 148 84 C 176 84, 182 140, 210 140 C 236 140, 242 64, 268 64 C 292 64, 296 150, 312 150" fill="none" stroke="#7C8CFF" stroke-width="3"/>
+        <path d="M14 52 C 40 52, 50 146, 86 146 C 116 146, 120 90, 148 90 C 176 90, 182 146, 210 146 C 236 146, 242 70, 268 70 C 292 70, 296 156, 312 156" fill="none" stroke="#3A4596" stroke-width="2"/>
+        <line x1="40" y1="166" x2="40" y2="150" stroke="#3A4596" stroke-opacity="0.6"/><line x1="86" y1="166" x2="86" y2="150" stroke="#3A4596" stroke-opacity="0.6"/><line x1="120" y1="166" x2="120" y2="150" stroke="#3A4596" stroke-opacity="0.6"/><line x1="148" y1="166" x2="148" y2="150" stroke="#3A4596" stroke-opacity="0.6"/><line x1="180" y1="166" x2="180" y2="150" stroke="#3A4596" stroke-opacity="0.6"/><line x1="210" y1="166" x2="210" y2="150" stroke="#3A4596" stroke-opacity="0.6"/><line x1="244" y1="166" x2="244" y2="150" stroke="#3A4596" stroke-opacity="0.6"/><line x1="268" y1="166" x2="268" y2="150" stroke="#3A4596" stroke-opacity="0.6"/><line x1="296" y1="166" x2="296" y2="150" stroke="#3A4596" stroke-opacity="0.6"/>
+        <line x1="0" y1="166" x2="320" y2="166" stroke="#FFFFFF" stroke-opacity="0.25"/>
+        <g transform="translate(140 74) rotate(0)"><rect x="0" y="0" width="22" height="10" rx="3" fill="#FFB86B"/><circle cx="5" cy="11" r="2.5" fill="#FFFFFF"/><circle cx="17" cy="11" r="2.5" fill="#FFFFFF"/></g>
+        <line x1="14" y1="46" x2="300" y2="46" stroke="#FFFFFF" stroke-opacity="0.35" stroke-dasharray="3 5"/>
+        <text x="236" y="40" font-family="Geist Mono, monospace" font-size="10" fill="#A3A9D6">E = KE + PE</text>
+    
+</svg>
+
+            <span class="x-badge mono-label">Physics</span>
+            <span class="x-level mono-label"><i class="lvl lvl-intermediate" aria-hidden="true"><b></b><b></b><b></b></i><span>Intermediate</span></span>
+        </div>
+        <div class="x-body">
+            <h3>Energy Roller Coaster</h3>
+            <p data-i18n="sim.coaster.desc">Shape a roller-coaster track by dragging its hills, then watch kinetic and potential energy trade places. Turn on friction to see mechanical energy turn into heat, and read the turning points from the potential-energy curve U(x).</p>
+            <div class="x-controls">
+                <span class="mono-label">You control</span>
+                <span class="var-chip formula">h</span><span class="var-chip formula">m</span><span class="var-chip formula">μ</span><span class="var-chip formula">g</span>
+            </div>
+            <div class="x-foot">
+                <span class="formula x-formula">½mv² + mgh = E</span>
+                <span class="x-go" aria-hidden="true"><i class="fa-solid fa-arrow-right"></i></span>
+            </div>
+        </div>
+    </a>
+    
+    <a href="pendulum.html" class="x-card" data-d="physics" data-level="Foundation"
+       data-search="Pendulum Mechanics Physics T = 2π√(L/g) L θ₀ m g">
+        <div class="x-art">
+            
+
+<svg viewBox="0 0 320 180" role="img" aria-label="pendulum illustration">
+    <defs>
+    <radialGradient id="a-pendulum-glow" cx="50%" cy="50%" r="50%">
+        <stop offset="0" stop-color="#FFFFFF"/>
+        <stop offset="0.35" stop-color="#C9CFFF"/>
+        <stop offset="1" stop-color="#6E7BFF" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="a-pendulum-ball" cx="35%" cy="30%" r="70%">
+        <stop offset="0" stop-color="#FFFFFF"/>
+        <stop offset="0.6" stop-color="#DADFFF"/>
+        <stop offset="1" stop-color="#9AA3E8"/>
+    </radialGradient>
+    <pattern id="a-pendulum-grid" width="20" height="20" patternUnits="userSpaceOnUse">
+        <path d="M20 0H0V20" fill="none" stroke="#FFFFFF" stroke-opacity="0.05"/>
+    </pattern>
+</defs>
+    <rect width="320" height="180" fill="#0B1038"/>
+    <rect width="320" height="180" fill="url(#a-pendulum-grid)"/>
+    
+        <rect x="110" y="16" width="100" height="4" rx="2" fill="#C7CDFF" fill-opacity="0.6"/>
+        <path d="M108 118 A 105 105 0 0 0 212 118" fill="none" stroke="#7C8CFF" stroke-opacity="0.45" stroke-dasharray="2 4"/>
+        <line x1="160" y1="18" x2="200" y2="112" stroke="#C7CDFF" stroke-width="1.2"/>
+        <circle cx="200" cy="112" r="22" fill="url(#a-pendulum-glow)" opacity="0.8"/>
+        <circle cx="200" cy="112" r="8" fill="url(#a-pendulum-ball)"/>
+    
+</svg>
+
+            <span class="x-badge mono-label">Physics</span>
+            <span class="x-level mono-label"><i class="lvl lvl-foundation" aria-hidden="true"><b></b><b></b><b></b></i><span>Foundation</span></span>
+        </div>
+        <div class="x-body">
+            <h3>Pendulum</h3>
+            <p data-i18n="sim.pendulum.desc">Examine periodic motion by adjusting string length, release angle, gravitational field strength and damping, and test the small-angle relationship T = 2π√(L/g) against the observed period.</p>
+            <div class="x-controls">
+                <span class="mono-label">You control</span>
+                <span class="var-chip formula">L</span><span class="var-chip formula">θ₀</span><span class="var-chip formula">m</span><span class="var-chip formula">g</span>
+            </div>
+            <div class="x-foot">
+                <span class="formula x-formula">T = 2π√(L/g)</span>
+                <span class="x-go" aria-hidden="true"><i class="fa-solid fa-arrow-right"></i></span>
+            </div>
+        </div>
+    </a>
+    
+    <a href="torque.html" class="x-card" data-d="physics" data-level="Intermediate"
+       data-search="Torque &amp; Rotational Equilibrium Mechanics Physics Στ = 0 m d L g">
+        <div class="x-art">
+            
+
+<svg viewBox="0 0 320 180" role="img" aria-label="torque illustration">
+    <defs>
+    <radialGradient id="a-torque-glow" cx="50%" cy="50%" r="50%">
+        <stop offset="0" stop-color="#FFFFFF"/>
+        <stop offset="0.35" stop-color="#C9CFFF"/>
+        <stop offset="1" stop-color="#6E7BFF" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="a-torque-ball" cx="35%" cy="30%" r="70%">
+        <stop offset="0" stop-color="#FFFFFF"/>
+        <stop offset="0.6" stop-color="#DADFFF"/>
+        <stop offset="1" stop-color="#9AA3E8"/>
+    </radialGradient>
+    <pattern id="a-torque-grid" width="20" height="20" patternUnits="userSpaceOnUse">
+        <path d="M20 0H0V20" fill="none" stroke="#FFFFFF" stroke-opacity="0.05"/>
+    </pattern>
+</defs>
+    <rect width="320" height="180" fill="#0B1038"/>
+    <rect width="320" height="180" fill="url(#a-torque-grid)"/>
+    
+        <rect x="40" y="92" width="240" height="8" rx="2" fill="#3A4596"/>
+        <path d="M160 100 L148 124 L172 124 Z" fill="#C7CDFF" fill-opacity="0.8"/>
+        <line x1="78" y1="100" x2="78" y2="118" stroke="#C7CDFF" stroke-opacity="0.6"/><rect x="64" y="118" width="28" height="22" rx="3" fill="#7C8CFF"/>
+        <line x1="236" y1="100" x2="236" y2="118" stroke="#C7CDFF" stroke-opacity="0.6"/><rect x="226" y="118" width="20" height="16" rx="3" fill="#C7CDFF"/>
+        <path d="M118 66 A 50 50 0 0 1 202 66" fill="none" stroke="#FFFFFF" stroke-opacity="0.5" stroke-dasharray="3 4"/>
+        <text x="146" y="58" font-family="Geist Mono, monospace" font-size="10" fill="#A3A9D6">Στ = 0</text>
+    
+</svg>
+
+            <span class="x-badge mono-label">Physics</span>
+            <span class="x-level mono-label"><i class="lvl lvl-intermediate" aria-hidden="true"><b></b><b></b><b></b></i><span>Intermediate</span></span>
+        </div>
+        <div class="x-body">
+            <h3>Torque &amp; Rotational Equilibrium</h3>
+            <p data-i18n="sim.torque.desc">Position masses at measured distances from a movable pivot to study the moment of a force and to establish the condition for rotational equilibrium, Στ = 0.</p>
+            <div class="x-controls">
+                <span class="mono-label">You control</span>
+                <span class="var-chip formula">m</span><span class="var-chip formula">d</span><span class="var-chip formula">L</span><span class="var-chip formula">g</span>
+            </div>
+            <div class="x-foot">
+                <span class="formula x-formula">Στ = 0</span>
+                <span class="x-go" aria-hidden="true"><i class="fa-solid fa-arrow-right"></i></span>
+            </div>
+        </div>
+    </a>
+    
+    <a href="collision.html" class="x-card" data-d="physics" data-level="Intermediate"
+       data-search="Collision Simulation Mechanics Physics m₁v₁ + m₂v₂ = const m₁ m₂ v e">
+        <div class="x-art">
+            
+
+<svg viewBox="0 0 320 180" role="img" aria-label="collision illustration">
+    <defs>
+    <radialGradient id="a-collision-glow" cx="50%" cy="50%" r="50%">
+        <stop offset="0" stop-color="#FFFFFF"/>
+        <stop offset="0.35" stop-color="#C9CFFF"/>
+        <stop offset="1" stop-color="#6E7BFF" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="a-collision-ball" cx="35%" cy="30%" r="70%">
+        <stop offset="0" stop-color="#FFFFFF"/>
+        <stop offset="0.6" stop-color="#DADFFF"/>
+        <stop offset="1" stop-color="#9AA3E8"/>
+    </radialGradient>
+    <pattern id="a-collision-grid" width="20" height="20" patternUnits="userSpaceOnUse">
+        <path d="M20 0H0V20" fill="none" stroke="#FFFFFF" stroke-opacity="0.05"/>
+    </pattern>
+</defs>
+    <rect width="320" height="180" fill="#0B1038"/>
+    <rect width="320" height="180" fill="url(#a-collision-grid)"/>
+    
+        <line x1="10" y1="96" x2="310" y2="96" stroke="#FFFFFF" stroke-opacity="0.18" stroke-dasharray="4 5"/>
+        <circle cx="104" cy="96" r="30" fill="url(#a-collision-glow)" opacity="0.6"/>
+        <circle cx="104" cy="96" r="16" fill="#6E7BFF"/>
+        <circle cx="214" cy="96" r="12" fill="url(#a-collision-ball)"/>
+        <line x1="124" y1="96" x2="156" y2="96" stroke="#FFFFFF" stroke-width="2"/><path d="M160 96 l-7 -4 v8 z" fill="#FFFFFF"/>
+        <line x1="198" y1="96" x2="176" y2="96" stroke="#C7CDFF" stroke-width="2"/><path d="M172 96 l7 -4 v8 z" fill="#C7CDFF"/>
+    
+</svg>
+
+            <span class="x-badge mono-label">Physics</span>
+            <span class="x-level mono-label"><i class="lvl lvl-intermediate" aria-hidden="true"><b></b><b></b><b></b></i><span>Intermediate</span></span>
+        </div>
+        <div class="x-body">
+            <h3>Collision Simulation</h3>
+            <p data-i18n="sim.collision.desc">Model one- and two-dimensional collisions with a variable coefficient of restitution to verify conservation of linear momentum and to quantify the kinetic energy retained or dissipated.</p>
+            <div class="x-controls">
+                <span class="mono-label">You control</span>
+                <span class="var-chip formula">m₁</span><span class="var-chip formula">m₂</span><span class="var-chip formula">v</span><span class="var-chip formula">e</span>
+            </div>
+            <div class="x-foot">
+                <span class="formula x-formula">m₁v₁ + m₂v₂ = const</span>
+                <span class="x-go" aria-hidden="true"><i class="fa-solid fa-arrow-right"></i></span>
+            </div>
+        </div>
+    </a>
+    
+    <a href="ballistic.html" class="x-card" data-d="physics" data-level="Advanced"
+       data-search="Ballistic Pendulum Mechanics Physics v = (m + M)√(2gh) / m m M v L">
+        <div class="x-art">
+            
+
+<svg viewBox="0 0 320 180" role="img" aria-label="ballistic illustration">
+    <defs>
+    <radialGradient id="a-ballistic-glow" cx="50%" cy="50%" r="50%">
+        <stop offset="0" stop-color="#FFFFFF"/>
+        <stop offset="0.35" stop-color="#C9CFFF"/>
+        <stop offset="1" stop-color="#6E7BFF" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="a-ballistic-ball" cx="35%" cy="30%" r="70%">
+        <stop offset="0" stop-color="#FFFFFF"/>
+        <stop offset="0.6" stop-color="#DADFFF"/>
+        <stop offset="1" stop-color="#9AA3E8"/>
+    </radialGradient>
+    <pattern id="a-ballistic-grid" width="20" height="20" patternUnits="userSpaceOnUse">
+        <path d="M20 0H0V20" fill="none" stroke="#FFFFFF" stroke-opacity="0.05"/>
+    </pattern>
+</defs>
+    <rect width="320" height="180" fill="#0B1038"/>
+    <rect width="320" height="180" fill="url(#a-ballistic-grid)"/>
+    
+        <rect x="150" y="18" width="150" height="6" rx="2" fill="#C7CDFF" fill-opacity="0.6"/>
+        <path d="M188 120 A 110 110 0 0 0 262 120" fill="none" stroke="#7C8CFF" stroke-opacity="0.45" stroke-dasharray="2 4"/>
+        <line x1="208" y1="22" x2="236" y2="104" stroke="#C7CDFF" stroke-width="1.2"/>
+        <line x1="244" y1="22" x2="272" y2="104" stroke="#C7CDFF" stroke-width="1.2"/>
+        <rect x="226" y="104" width="56" height="34" rx="3" fill="#B07A45"/>
+        <rect x="226" y="104" width="56" height="34" rx="3" fill="none" stroke="#E2B07A" stroke-opacity="0.7"/>
+        <rect x="188" y="120" width="56" height="34" rx="3" fill="none" stroke="#FFFFFF" stroke-opacity="0.25" stroke-dasharray="3 3"/>
+        <rect x="26" y="130" width="46" height="14" rx="3" fill="#3A4596"/>
+        <circle cx="128" cy="137" r="12" fill="url(#a-ballistic-glow)"/>
+        <rect x="118" y="135" width="16" height="4" rx="2" fill="#FFFFFF"/>
+        <line x1="80" y1="137" x2="112" y2="137" stroke="#FFFFFF" stroke-opacity="0.5" stroke-dasharray="3 4"/>
+        <line x1="296" y1="120" x2="296" y2="137" stroke="#C7CDFF"/>
+        <text x="300" y="132" font-family="Geist Mono, monospace" font-size="10" fill="#A3A9D6">h</text>
+    
+</svg>
+
+            <span class="x-badge mono-label">Physics</span>
+            <span class="x-level mono-label"><i class="lvl lvl-advanced" aria-hidden="true"><b></b><b></b><b></b></i><span>Advanced</span></span>
+        </div>
+        <div class="x-body">
+            <h3>Ballistic Pendulum</h3>
+            <p data-i18n="sim.ballistic.desc">Fire a bullet into a hanging wooden block and measure how high the block swings. Combine conservation of momentum in the collision with conservation of mechanical energy in the swing to find the bullet&#39;s speed.</p>
+            <div class="x-controls">
+                <span class="mono-label">You control</span>
+                <span class="var-chip formula">m</span><span class="var-chip formula">M</span><span class="var-chip formula">v</span><span class="var-chip formula">L</span>
+            </div>
+            <div class="x-foot">
+                <span class="formula x-formula">v = (m + M)√(2gh) / m</span>
+                <span class="x-go" aria-hidden="true"><i class="fa-solid fa-arrow-right"></i></span>
+            </div>
+        </div>
+    </a>
+    
+    <a href="waves.html" class="x-card" data-d="physics" data-level="Intermediate"
+       data-search="Wave Interference Waves Physics λ = v / f f λ N">
+        <div class="x-art">
+            
+
+<svg viewBox="0 0 320 180" role="img" aria-label="waves illustration">
+    <defs>
+    <radialGradient id="a-waves-glow" cx="50%" cy="50%" r="50%">
+        <stop offset="0" stop-color="#FFFFFF"/>
+        <stop offset="0.35" stop-color="#C9CFFF"/>
+        <stop offset="1" stop-color="#6E7BFF" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="a-waves-ball" cx="35%" cy="30%" r="70%">
+        <stop offset="0" stop-color="#FFFFFF"/>
+        <stop offset="0.6" stop-color="#DADFFF"/>
+        <stop offset="1" stop-color="#9AA3E8"/>
+    </radialGradient>
+    <pattern id="a-waves-grid" width="20" height="20" patternUnits="userSpaceOnUse">
+        <path d="M20 0H0V20" fill="none" stroke="#FFFFFF" stroke-opacity="0.05"/>
+    </pattern>
+</defs>
+    <rect width="320" height="180" fill="#0B1038"/>
+    <rect width="320" height="180" fill="url(#a-waves-grid)"/>
+    
+        <g fill="none" stroke="#7C8CFF">
+            
+            <circle cx="132" cy="90" r="14" stroke-opacity="0.75"/>
+            <circle cx="188" cy="90" r="14" stroke-opacity="0.75"/>
+            
+            <circle cx="132" cy="90" r="30" stroke-opacity="0.67"/>
+            <circle cx="188" cy="90" r="30" stroke-opacity="0.67"/>
+            
+            <circle cx="132" cy="90" r="46" stroke-opacity="0.59"/>
+            <circle cx="188" cy="90" r="46" stroke-opacity="0.59"/>
+            
+            <circle cx="132" cy="90" r="62" stroke-opacity="0.51"/>
+            <circle cx="188" cy="90" r="62" stroke-opacity="0.51"/>
+            
+            <circle cx="132" cy="90" r="78" stroke-opacity="0.43"/>
+            <circle cx="188" cy="90" r="78" stroke-opacity="0.43"/>
+            
+            <circle cx="132" cy="90" r="94" stroke-opacity="0.35"/>
+            <circle cx="188" cy="90" r="94" stroke-opacity="0.35"/>
+            
+            <circle cx="132" cy="90" r="110" stroke-opacity="0.27"/>
+            <circle cx="188" cy="90" r="110" stroke-opacity="0.27"/>
+            
+            <circle cx="132" cy="90" r="126" stroke-opacity="0.18999999999999995"/>
+            <circle cx="188" cy="90" r="126" stroke-opacity="0.18999999999999995"/>
+            
+        </g>
+        <circle cx="132" cy="90" r="5" fill="#FFFFFF"/><circle cx="188" cy="90" r="5" fill="#FFFFFF"/>
+    
+</svg>
+
+            <span class="x-badge mono-label">Physics</span>
+            <span class="x-level mono-label"><i class="lvl lvl-intermediate" aria-hidden="true"><b></b><b></b><b></b></i><span>Intermediate</span></span>
+        </div>
+        <div class="x-body">
+            <h3>Wave Interference</h3>
+            <p data-i18n="sim.waves.desc">Superpose waves from up to four coherent sources to observe constructive and destructive interference, and relate frequency, wavelength and source separation to the resulting pattern.</p>
+            <div class="x-controls">
+                <span class="mono-label">You control</span>
+                <span class="var-chip formula">f</span><span class="var-chip formula">λ</span><span class="var-chip formula">N</span>
+            </div>
+            <div class="x-foot">
+                <span class="formula x-formula">λ = v / f</span>
+                <span class="x-go" aria-hidden="true"><i class="fa-solid fa-arrow-right"></i></span>
+            </div>
+        </div>
+    </a>
+    
+    <a href="induction.html" class="x-card" data-d="physics" data-level="Advanced"
+       data-search="Electromagnetic Induction Electricity Physics ε = −N ΔΦ / Δt N B v">
+        <div class="x-art">
+            
+
+<svg viewBox="0 0 320 180" role="img" aria-label="induction illustration">
+    <defs>
+    <radialGradient id="a-induction-glow" cx="50%" cy="50%" r="50%">
+        <stop offset="0" stop-color="#FFFFFF"/>
+        <stop offset="0.35" stop-color="#C9CFFF"/>
+        <stop offset="1" stop-color="#6E7BFF" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="a-induction-ball" cx="35%" cy="30%" r="70%">
+        <stop offset="0" stop-color="#FFFFFF"/>
+        <stop offset="0.6" stop-color="#DADFFF"/>
+        <stop offset="1" stop-color="#9AA3E8"/>
+    </radialGradient>
+    <pattern id="a-induction-grid" width="20" height="20" patternUnits="userSpaceOnUse">
+        <path d="M20 0H0V20" fill="none" stroke="#FFFFFF" stroke-opacity="0.05"/>
+    </pattern>
+</defs>
+    <rect width="320" height="180" fill="#0B1038"/>
+    <rect width="320" height="180" fill="url(#a-induction-grid)"/>
+    
+        <g fill="none" stroke="#C98E55" stroke-width="3">
+            <ellipse cx="170" cy="92" rx="5" ry="30"/><ellipse cx="180" cy="92" rx="5" ry="30"/><ellipse cx="190" cy="92" rx="5" ry="30"/><ellipse cx="200" cy="92" rx="5" ry="30"/><ellipse cx="210" cy="92" rx="5" ry="30"/><ellipse cx="220" cy="92" rx="5" ry="30"/><ellipse cx="230" cy="92" rx="5" ry="30"/><ellipse cx="240" cy="92" rx="5" ry="30"/><ellipse cx="250" cy="92" rx="5" ry="30"/><ellipse cx="260" cy="92" rx="5" ry="30"/>
+        </g>
+        <rect x="60" y="80" width="40" height="24" fill="#E03131"/><rect x="100" y="80" width="40" height="24" fill="#1C64D8"/>
+        <text x="80" y="97" font-family="Geist Mono, monospace" font-size="12" fill="#FFFFFF" text-anchor="middle">N</text>
+        <text x="120" y="97" font-family="Geist Mono, monospace" font-size="12" fill="#FFFFFF" text-anchor="middle">S</text>
+        <path d="M150 92 l14 0" stroke="#FFFFFF" stroke-width="2"/><path d="M168 92 l-7 -4 v8 z" fill="#FFFFFF"/>
+        <path d="M260 92 C 290 92, 290 150, 250 150 L 200 150" fill="none" stroke="#C7CDFF" stroke-opacity="0.7"/>
+        <circle cx="226" cy="150" r="14" fill="#141A4A" stroke="#C7CDFF"/><line x1="226" y1="150" x2="234" y2="141" stroke="#FFB86B" stroke-width="2"/>
+        <text x="276" y="40" font-family="Geist Mono, monospace" font-size="10" fill="#A3A9D6" text-anchor="end">ε = −N ΔΦ/Δt</text>
+    
+</svg>
+
+            <span class="x-badge mono-label">Physics</span>
+            <span class="x-level mono-label"><i class="lvl lvl-advanced" aria-hidden="true"><b></b><b></b><b></b></i><span>Advanced</span></span>
+        </div>
+        <div class="x-body">
+            <h3>Electromagnetic Induction</h3>
+            <p data-i18n="sim.induction.desc">Push a bar magnet through a coil and watch the changing magnetic flux induce a current. See Faraday&#39;s law, ε = −N ΔΦ/Δt, on live flux and EMF graphs, and Lenz&#39;s law in the direction of the current.</p>
+            <div class="x-controls">
+                <span class="mono-label">You control</span>
+                <span class="var-chip formula">N</span><span class="var-chip formula">B</span><span class="var-chip formula">v</span>
+            </div>
+            <div class="x-foot">
+                <span class="formula x-formula">ε = −N ΔΦ / Δt</span>
+                <span class="x-go" aria-hidden="true"><i class="fa-solid fa-arrow-right"></i></span>
+            </div>
+        </div>
+    </a>
+    
+    <a href="electrostatics.html" class="x-card" data-d="physics" data-level="Intermediate"
+       data-search="Static Electricity Electricity Physics F = kq₁q₂ / r² q₁ q₂ r m">
+        <div class="x-art">
+            
+
+<svg viewBox="0 0 320 180" role="img" aria-label="electrostatics illustration">
+    <defs>
+    <radialGradient id="a-electrostatics-glow" cx="50%" cy="50%" r="50%">
+        <stop offset="0" stop-color="#FFFFFF"/>
+        <stop offset="0.35" stop-color="#C9CFFF"/>
+        <stop offset="1" stop-color="#6E7BFF" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="a-electrostatics-ball" cx="35%" cy="30%" r="70%">
+        <stop offset="0" stop-color="#FFFFFF"/>
+        <stop offset="0.6" stop-color="#DADFFF"/>
+        <stop offset="1" stop-color="#9AA3E8"/>
+    </radialGradient>
+    <pattern id="a-electrostatics-grid" width="20" height="20" patternUnits="userSpaceOnUse">
+        <path d="M20 0H0V20" fill="none" stroke="#FFFFFF" stroke-opacity="0.05"/>
+    </pattern>
+</defs>
+    <rect width="320" height="180" fill="#0B1038"/>
+    <rect width="320" height="180" fill="url(#a-electrostatics-grid)"/>
+    
+        <rect x="24" y="66" width="120" height="12" rx="4" fill="#5C6170"/>
+        <text x="40" y="76" font-family="Geist Mono, monospace" font-size="11" fill="#8EC5FF" text-anchor="middle">−</text><text x="60" y="76" font-family="Geist Mono, monospace" font-size="11" fill="#8EC5FF" text-anchor="middle">−</text><text x="80" y="76" font-family="Geist Mono, monospace" font-size="11" fill="#8EC5FF" text-anchor="middle">−</text><text x="100" y="76" font-family="Geist Mono, monospace" font-size="11" fill="#8EC5FF" text-anchor="middle">−</text><text x="120" y="76" font-family="Geist Mono, monospace" font-size="11" fill="#8EC5FF" text-anchor="middle">−</text>
+        <circle cx="196" cy="72" r="16" fill="url(#a-electrostatics-ball)"/>
+        <text x="186" y="70" font-family="Geist Mono, monospace" font-size="11" fill="#FF8A8A">+</text>
+        <text x="197" y="66" font-family="Geist Mono, monospace" font-size="11" fill="#FF8A8A">+</text>
+        <rect x="193" y="88" width="6" height="52" fill="#C7CDFF" fill-opacity="0.8"/>
+        <path d="M196 140 L170 170 L174 172 L198 142 Z" fill="#F0C060"/>
+        <path d="M196 140 L222 170 L218 172 L194 142 Z" fill="#F0C060"/>
+        <text x="172" y="162" font-family="Geist Mono, monospace" font-size="10" fill="#8EC5FF">−</text>
+        <text x="214" y="162" font-family="Geist Mono, monospace" font-size="10" fill="#8EC5FF">−</text>
+        <rect x="150" y="100" width="92" height="76" rx="8" fill="none" stroke="#FFFFFF" stroke-opacity="0.25"/>
+        <g fill="none" stroke="#7C8CFF" stroke-opacity="0.45">
+            <path d="M252 66 C 240 40, 230 34, 226 30"/><path d="M252 78 C 240 104, 230 110, 226 114"/>
+            <path d="M296 66 C 308 40, 318 34, 322 30"/><path d="M296 78 C 308 104, 318 110, 322 114"/>
+            <path d="M260 72 L 288 72" stroke-dasharray="2 3"/>
+        </g>
+        <circle cx="252" cy="72" r="8" fill="#FF6B6B"/><circle cx="296" cy="72" r="8" fill="#FF6B6B"/>
+        <text x="252" y="76" font-family="Geist Mono, monospace" font-size="10" fill="#FFFFFF" text-anchor="middle">+</text>
+        <text x="296" y="76" font-family="Geist Mono, monospace" font-size="10" fill="#FFFFFF" text-anchor="middle">+</text>
+    
+</svg>
+
+            <span class="x-badge mono-label">Physics</span>
+            <span class="x-level mono-label"><i class="lvl lvl-intermediate" aria-hidden="true"><b></b><b></b><b></b></i><span>Intermediate</span></span>
+        </div>
+        <div class="x-body">
+            <h3>Static Electricity</h3>
+            <p data-i18n="sim.electrostatics.desc">Charge a rod by friction, watch electrons move in an electroscope during conduction, induction and grounding, and measure the force between two charged spheres to verify Coulomb&#39;s law, F = kq₁q₂/r².</p>
+            <div class="x-controls">
+                <span class="mono-label">You control</span>
+                <span class="var-chip formula">q₁</span><span class="var-chip formula">q₂</span><span class="var-chip formula">r</span><span class="var-chip formula">m</span>
+            </div>
+            <div class="x-foot">
+                <span class="formula x-formula">F = kq₁q₂ / r²</span>
+                <span class="x-go" aria-hidden="true"><i class="fa-solid fa-arrow-right"></i></span>
+            </div>
+        </div>
+    </a>
+    
+    <a href="photoelectric.html" class="x-card" data-d="physics" data-level="Advanced"
+       data-search="Photoelectric Effect Modern Physics Physics KEmax = hf − φ λ I V φ">
+        <div class="x-art">
+            
+
+<svg viewBox="0 0 320 180" role="img" aria-label="photoelectric illustration">
+    <defs>
+    <radialGradient id="a-photoelectric-glow" cx="50%" cy="50%" r="50%">
+        <stop offset="0" stop-color="#FFFFFF"/>
+        <stop offset="0.35" stop-color="#C9CFFF"/>
+        <stop offset="1" stop-color="#6E7BFF" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="a-photoelectric-ball" cx="35%" cy="30%" r="70%">
+        <stop offset="0" stop-color="#FFFFFF"/>
+        <stop offset="0.6" stop-color="#DADFFF"/>
+        <stop offset="1" stop-color="#9AA3E8"/>
+    </radialGradient>
+    <pattern id="a-photoelectric-grid" width="20" height="20" patternUnits="userSpaceOnUse">
+        <path d="M20 0H0V20" fill="none" stroke="#FFFFFF" stroke-opacity="0.05"/>
+    </pattern>
+</defs>
+    <rect width="320" height="180" fill="#0B1038"/>
+    <rect width="320" height="180" fill="url(#a-photoelectric-grid)"/>
+    
+        <rect x="40" y="56" width="10" height="90" rx="2" fill="#9AA3E8"/>
+        <rect x="262" y="56" width="10" height="90" rx="2" fill="#5C6170"/>
+        <path d="M28 20 L 52 80" stroke="#8F5BFF" stroke-width="10" stroke-opacity="0.35"/>
+        <path d="M30 24 q3 -4 6 0 t6 0" fill="none" stroke="#B197FC" stroke-width="1.5"/><path d="M35 38 q3 -4 6 0 t6 0" fill="none" stroke="#B197FC" stroke-width="1.5"/><path d="M40 52 q3 -4 6 0 t6 0" fill="none" stroke="#B197FC" stroke-width="1.5"/><path d="M45 66 q3 -4 6 0 t6 0" fill="none" stroke="#B197FC" stroke-width="1.5"/>
+        <circle cx="90" cy="76" r="4" fill="#6CB4FF"/><line x1="72" y1="76" x2="84" y2="76" stroke="#6CB4FF" stroke-opacity="0.5"/><circle cx="140" cy="104" r="4" fill="#6CB4FF"/><line x1="122" y1="104" x2="134" y2="104" stroke="#6CB4FF" stroke-opacity="0.5"/><circle cx="190" cy="84" r="4" fill="#6CB4FF"/><line x1="172" y1="84" x2="184" y2="84" stroke="#6CB4FF" stroke-opacity="0.5"/><circle cx="226" cy="120" r="4" fill="#6CB4FF"/><line x1="208" y1="120" x2="220" y2="120" stroke="#6CB4FF" stroke-opacity="0.5"/>
+        <text x="270" y="40" font-family="Geist Mono, monospace" font-size="10" fill="#A3A9D6" text-anchor="end">KE = hf − φ</text>
+    
+</svg>
+
+            <span class="x-badge mono-label">Physics</span>
+            <span class="x-level mono-label"><i class="lvl lvl-advanced" aria-hidden="true"><b></b><b></b><b></b></i><span>Advanced</span></span>
+        </div>
+        <div class="x-body">
+            <h3>Photoelectric Effect</h3>
+            <p data-i18n="sim.photoelectric.desc">Shine light of any wavelength on a metal and watch electrons escape. Find the threshold frequency and the stopping voltage, and verify Einstein&#39;s equation KEmax = hf − φ.</p>
+            <div class="x-controls">
+                <span class="mono-label">You control</span>
+                <span class="var-chip formula">λ</span><span class="var-chip formula">I</span><span class="var-chip formula">V</span><span class="var-chip formula">φ</span>
+            </div>
+            <div class="x-foot">
+                <span class="formula x-formula">KEmax = hf − φ</span>
+                <span class="x-go" aria-hidden="true"><i class="fa-solid fa-arrow-right"></i></span>
+            </div>
+        </div>
+    </a>
+    
+    <a href="refraction.html" class="x-card" data-d="physics" data-level="Intermediate"
+       data-search="Refraction &amp; Total Internal Reflection Waves Physics n₁ sinθ₁ = n₂ sinθ₂ θ₁ n₁ n₂">
+        <div class="x-art">
+            
+
+<svg viewBox="0 0 320 180" role="img" aria-label="refraction illustration">
+    <defs>
+    <radialGradient id="a-refraction-glow" cx="50%" cy="50%" r="50%">
+        <stop offset="0" stop-color="#FFFFFF"/>
+        <stop offset="0.35" stop-color="#C9CFFF"/>
+        <stop offset="1" stop-color="#6E7BFF" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="a-refraction-ball" cx="35%" cy="30%" r="70%">
+        <stop offset="0" stop-color="#FFFFFF"/>
+        <stop offset="0.6" stop-color="#DADFFF"/>
+        <stop offset="1" stop-color="#9AA3E8"/>
+    </radialGradient>
+    <pattern id="a-refraction-grid" width="20" height="20" patternUnits="userSpaceOnUse">
+        <path d="M20 0H0V20" fill="none" stroke="#FFFFFF" stroke-opacity="0.05"/>
+    </pattern>
+</defs>
+    <rect width="320" height="180" fill="#0B1038"/>
+    <rect width="320" height="180" fill="url(#a-refraction-grid)"/>
+    
+        <rect x="0" y="90" width="320" height="90" fill="#2A3480" fill-opacity="0.55"/>
+        <line x1="160" y1="20" x2="160" y2="170" stroke="#FFFFFF" stroke-opacity="0.35" stroke-dasharray="3 4"/>
+        <line x1="70" y1="20" x2="160" y2="90" stroke="#FF4D4D" stroke-width="2.5"/>
+        <line x1="160" y1="90" x2="216" y2="176" stroke="#FF4D4D" stroke-width="2.5"/>
+        <line x1="160" y1="90" x2="250" y2="20" stroke="#FF4D4D" stroke-width="1.2" stroke-opacity="0.45"/>
+        <rect x="52" y="10" width="26" height="12" rx="2" transform="rotate(38 65 16)" fill="#C7CDFF"/>
+        <text x="20" y="84" font-family="Geist Mono, monospace" font-size="10" fill="#A3A9D6">air</text>
+        <text x="20" y="108" font-family="Geist Mono, monospace" font-size="10" fill="#A3A9D6">glass</text>
+        <text x="300" y="40" font-family="Geist Mono, monospace" font-size="10" fill="#A3A9D6" text-anchor="end">n₁sinθ₁ = n₂sinθ₂</text>
+    
+</svg>
+
+            <span class="x-badge mono-label">Physics</span>
+            <span class="x-level mono-label"><i class="lvl lvl-intermediate" aria-hidden="true"><b></b><b></b><b></b></i><span>Intermediate</span></span>
+        </div>
+        <div class="x-body">
+            <h3>Refraction &amp; Total Internal Reflection</h3>
+            <p data-i18n="sim.refraction.desc">Aim a laser across the boundary between two materials. Measure the angles to verify Snell&#39;s law, watch the light slow down and its wavelength shrink, and find the critical angle for total internal reflection.</p>
+            <div class="x-controls">
+                <span class="mono-label">You control</span>
+                <span class="var-chip formula">θ₁</span><span class="var-chip formula">n₁</span><span class="var-chip formula">n₂</span>
+            </div>
+            <div class="x-foot">
+                <span class="formula x-formula">n₁ sinθ₁ = n₂ sinθ₂</span>
+                <span class="x-go" aria-hidden="true"><i class="fa-solid fa-arrow-right"></i></span>
+            </div>
+        </div>
+    </a>
+    
+    <a href="capacitor.html" class="x-card" data-d="physics" data-level="Advanced"
+       data-search="RC Circuits Electricity Physics τ = RC V R C">
+        <div class="x-art">
+            
+
+<svg viewBox="0 0 320 180" role="img" aria-label="capacitor illustration">
+    <defs>
+    <radialGradient id="a-capacitor-glow" cx="50%" cy="50%" r="50%">
+        <stop offset="0" stop-color="#FFFFFF"/>
+        <stop offset="0.35" stop-color="#C9CFFF"/>
+        <stop offset="1" stop-color="#6E7BFF" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="a-capacitor-ball" cx="35%" cy="30%" r="70%">
+        <stop offset="0" stop-color="#FFFFFF"/>
+        <stop offset="0.6" stop-color="#DADFFF"/>
+        <stop offset="1" stop-color="#9AA3E8"/>
+    </radialGradient>
+    <pattern id="a-capacitor-grid" width="20" height="20" patternUnits="userSpaceOnUse">
+        <path d="M20 0H0V20" fill="none" stroke="#FFFFFF" stroke-opacity="0.05"/>
+    </pattern>
+</defs>
+    <rect width="320" height="180" fill="#0B1038"/>
+    <rect width="320" height="180" fill="url(#a-capacitor-grid)"/>
+    
+        <g fill="none" stroke="#3A4596"><path d="M24 26 H84 V66 H24 Z"/></g>
+        <line x1="50" y1="20" x2="50" y2="32" stroke="#C7CDFF"/><line x1="56" y1="23" x2="56" y2="29" stroke="#C7CDFF"/>
+        <line x1="100" y1="150" x2="300" y2="150" stroke="#FFFFFF" stroke-opacity="0.25"/>
+        <line x1="100" y1="44" x2="300" y2="44" stroke="#FFFFFF" stroke-opacity="0.2" stroke-dasharray="3 5"/>
+        <path d="M100 150 C 130 80, 170 56, 300 46" fill="none" stroke="#7C8CFF" stroke-width="2"/>
+        <line x1="146" y1="150" x2="146" y2="83" stroke="#C7CDFF" stroke-opacity="0.6" stroke-dasharray="2 3"/>
+        <text x="138" y="166" font-family="Geist Mono, monospace" font-size="10" fill="#A3A9D6">τ</text>
+        <text x="236" y="38" font-family="Geist Mono, monospace" font-size="10" fill="#A3A9D6">V₀</text>
+    
+</svg>
+
+            <span class="x-badge mono-label">Physics</span>
+            <span class="x-level mono-label"><i class="lvl lvl-advanced" aria-hidden="true"><b></b><b></b><b></b></i><span>Advanced</span></span>
+        </div>
+        <div class="x-body">
+            <h3>RC Circuits</h3>
+            <p data-i18n="sim.capacitor.desc">Record the exponential charging and discharging of a capacitor through a resistor and determine the time constant τ = RC from the voltage–time graph.</p>
+            <div class="x-controls">
+                <span class="mono-label">You control</span>
+                <span class="var-chip formula">V</span><span class="var-chip formula">R</span><span class="var-chip formula">C</span>
+            </div>
+            <div class="x-foot">
+                <span class="formula x-formula">τ = RC</span>
+                <span class="x-go" aria-hidden="true"><i class="fa-solid fa-arrow-right"></i></span>
+            </div>
+        </div>
+    </a>
+    
+    <a href="gaslaws.html" class="x-card" data-d="chemistry" data-level="Intermediate"
+       data-search="Gas Laws Thermodynamics Chemistry PV = nRT T V n">
+        <div class="x-art is-light">
+            
+
+<svg viewBox="0 0 320 180" role="img" aria-label="Gas particles in a sealed container">
+    <defs>
+    <radialGradient id="a-gaslaws-blue" cx="35%" cy="30%" r="70%">
+        <stop offset="0" stop-color="#A9B3FF"/><stop offset="0.45" stop-color="#4656F2"/><stop offset="1" stop-color="#1F2AA8"/>
+    </radialGradient>
+    <radialGradient id="a-gaslaws-white" cx="35%" cy="30%" r="70%">
+        <stop offset="0" stop-color="#FFFFFF"/><stop offset="0.6" stop-color="#E4E7F7"/><stop offset="1" stop-color="#A8AECF"/>
+    </radialGradient>
+    <radialGradient id="a-gaslaws-dark" cx="35%" cy="30%" r="70%">
+        <stop offset="0" stop-color="#8E92A8"/><stop offset="0.5" stop-color="#3A3D52"/><stop offset="1" stop-color="#14151F"/>
+    </radialGradient>
+</defs>
+    <rect width="320" height="180" fill="#ECEDFB"/>
+    <g fill="none" stroke="#9AA0D6" stroke-width="1.2">
+        <path d="M105 46 L215 46 L215 156 L105 156 Z"/>
+        <path d="M105 46 L130 30 L240 30 L215 46"/>
+        <path d="M240 30 L240 140 L215 156"/>
+    </g>
+    <rect x="108" y="44" width="104" height="5" rx="2" fill="#B4B9E6"/>
+    <rect x="156" y="14" width="6" height="30" fill="#B4B9E6"/>
+    <g>
+        <circle cx="128" cy="78" r="6" fill="url(#a-gaslaws-blue)"/><circle cx="170" cy="70" r="5" fill="url(#a-gaslaws-white)"/>
+        <circle cx="196" cy="96" r="6" fill="url(#a-gaslaws-blue)"/><circle cx="142" cy="120" r="5" fill="url(#a-gaslaws-white)"/>
+        <circle cx="182" cy="134" r="6" fill="url(#a-gaslaws-blue)"/><circle cx="120" cy="140" r="4" fill="url(#a-gaslaws-blue)"/>
+        <circle cx="160" cy="104" r="5" fill="url(#a-gaslaws-blue)"/><circle cx="204" cy="136" r="4" fill="url(#a-gaslaws-white)"/>
+    </g>
+</svg>
+
+            <span class="x-badge mono-label">Chemistry</span>
+            <span class="x-level mono-label"><i class="lvl lvl-intermediate" aria-hidden="true"><b></b><b></b><b></b></i><span>Intermediate</span></span>
+        </div>
+        <div class="x-body">
+            <h3>Gas Laws</h3>
+            <p data-i18n="sim.gaslaws.desc">Explore the ideal gas equation PV = nRT using a kinetic particle model, holding variables constant to verify the Boyle, Charles and Gay-Lussac relationships, and compare ideal with real-gas behaviour.</p>
+            <div class="x-controls">
+                <span class="mono-label">You control</span>
+                <span class="var-chip formula">T</span><span class="var-chip formula">V</span><span class="var-chip formula">n</span>
+            </div>
+            <div class="x-foot">
+                <span class="formula x-formula">PV = nRT</span>
+                <span class="x-go" aria-hidden="true"><i class="fa-solid fa-arrow-right"></i></span>
+            </div>
+        </div>
+    </a>
+    
+    <a href="titration.html" class="x-card" data-d="chemistry" data-level="Intermediate"
+       data-search="Acid–Base Titration Acids &amp; Bases Chemistry MₐVₐ = MbVb Mₐ Vₐ Mb pH">
+        <div class="x-art is-light">
+            
+
+<svg viewBox="0 0 320 180" role="img" aria-label="A burette dripping into a conical flask">
+    <defs>
+        <linearGradient id="a-titration-pink" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#F28CC6"/><stop offset="1" stop-color="#D9358F"/>
+        </linearGradient>
+    </defs>
+    <rect width="320" height="180" fill="#ECEDFB"/>
+    <rect x="96" y="8" width="5" height="160" fill="#C9CEF2"/>
+    <rect x="98" y="40" width="54" height="5" fill="#C9CEF2"/>
+    <rect x="149" y="36" width="20" height="13" rx="3" fill="#9AA0D6"/>
+    <rect x="152" y="8" width="14" height="82" rx="2" fill="#FFFFFF" stroke="#9AA0D6" stroke-width="1.2"/>
+    <rect x="154" y="30" width="10" height="58" fill="#C7CDFF"/>
+    <g stroke="#9AA0D6" stroke-width="1">
+        <line x1="160" y1="16" x2="166" y2="16"/><line x1="160" y1="26" x2="166" y2="26"/><line x1="160" y1="36" x2="166" y2="36"/><line x1="160" y1="46" x2="166" y2="46"/><line x1="160" y1="56" x2="166" y2="56"/><line x1="160" y1="66" x2="166" y2="66"/><line x1="160" y1="76" x2="166" y2="76"/>
+    </g>
+    <path d="M155 90 L157 100 L157 106 L159 112 L161 106 L161 100 L163 90 Z" fill="#FFFFFF" stroke="#9AA0D6" stroke-width="1.2"/>
+    <rect x="149" y="98" width="20" height="4" rx="2" fill="#3B4CF0"/>
+    <path d="M159 118 q3 4 0 6 q-3 -2 0 -6 z" fill="#B4B9E6"/>
+    <path d="M150 128 L150 136 L126 166 Q124 170 130 170 L188 170 Q194 170 192 166 L168 136 L168 128 Z" fill="#FFFFFF" stroke="#9AA0D6" stroke-width="1.4"/>
+    <path d="M136 154 L182 154 L190 166 Q191 168 187 168 L131 168 Q127 168 128 166 Z" fill="url(#a-titration-pink)"/>
+    <rect x="112" y="170" width="94" height="4" rx="2" fill="#FFFFFF" stroke="#C9CEF2"/>
+    <path d="M210 150 C 222 150, 228 146, 234 120 C 238 104, 244 100, 296 98" fill="none" stroke="#3B4CF0" stroke-width="1.8"/>
+    <line x1="210" y1="156" x2="300" y2="156" stroke="#9AA0D6" stroke-opacity="0.6"/>
+    <line x1="210" y1="156" x2="210" y2="92" stroke="#9AA0D6" stroke-opacity="0.6"/>
+    <text x="214" y="90" font-family="Geist Mono, monospace" font-size="9" fill="#6B7099">pH</text>
+</svg>
+
+            <span class="x-badge mono-label">Chemistry</span>
+            <span class="x-level mono-label"><i class="lvl lvl-intermediate" aria-hidden="true"><b></b><b></b><b></b></i><span>Intermediate</span></span>
+        </div>
+        <div class="x-body">
+            <h3>Acid–Base Titration</h3>
+            <p data-i18n="sim.titration.desc">Titrate a strong or weak acid with sodium hydroxide from a burette, watch the indicator change colour at the end point, and use the titration curve and MₐVₐ = MbVb to determine the acid&#39;s concentration.</p>
+            <div class="x-controls">
+                <span class="mono-label">You control</span>
+                <span class="var-chip formula">Mₐ</span><span class="var-chip formula">Vₐ</span><span class="var-chip formula">Mb</span><span class="var-chip formula">pH</span>
+            </div>
+            <div class="x-foot">
+                <span class="formula x-formula">MₐVₐ = MbVb</span>
+                <span class="x-go" aria-hidden="true"><i class="fa-solid fa-arrow-right"></i></span>
+            </div>
+        </div>
+    </a>
+    
+    <a href="flametest.html" class="x-card" data-d="chemistry" data-level="Foundation"
+       data-search="Flame Test &amp; Emission Spectra Atomic Structure Chemistry E = hf = hc / λ metal λ E">
+        <div class="x-art is-light">
+            
+
+<svg viewBox="0 0 320 180" role="img" aria-label="A Bunsen flame coloured by a metal salt, with a line spectrum">
+    <defs><radialGradient id="a-flametest-flame" cx="50%" cy="70%" r="60%"><stop offset="0" stop-color="#FFE08A"/><stop offset="0.5" stop-color="#FF7A2A"/><stop offset="1" stop-color="#E0303C" stop-opacity="0"/></radialGradient></defs>
+    <rect width="320" height="180" fill="#ECEDFB"/>
+    <rect x="62" y="118" width="20" height="46" fill="#9AA0D6"/><rect x="50" y="162" width="44" height="8" rx="2" fill="#9AA0D6"/>
+    <path d="M72 118 C 46 96, 60 62, 72 34 C 84 62, 98 96, 72 118 Z" fill="url(#a-flametest-flame)"/>
+    <path d="M72 118 C 62 106, 66 94, 72 82 C 78 94, 82 106, 72 118 Z" fill="#6FA8F5" fill-opacity="0.7"/>
+    <line x1="110" y1="60" x2="80" y2="84" stroke="#6B7099" stroke-width="2"/><circle cx="78" cy="86" r="4" fill="none" stroke="#6B7099" stroke-width="2"/>
+    <rect x="140" y="70" width="160" height="36" rx="4" fill="#0B1038"/>
+    <rect x="160" y="72" width="3" height="32" fill="#5A3CFF"/><rect x="196" y="72" width="3" height="32" fill="#3FA9FF"/><rect x="236" y="72" width="3" height="32" fill="#4CD964"/><rect x="254" y="72" width="3" height="32" fill="#FFD43B"/><rect x="284" y="72" width="3" height="32" fill="#FF3B3B"/>
+    <text x="220" y="126" font-family="Geist Mono, monospace" font-size="10" fill="#6B7099" text-anchor="middle">E = hc/λ</text>
+</svg>
+
+            <span class="x-badge mono-label">Chemistry</span>
+            <span class="x-level mono-label"><i class="lvl lvl-foundation" aria-hidden="true"><b></b><b></b><b></b></i><span>Foundation</span></span>
+        </div>
+        <div class="x-body">
+            <h3>Flame Test &amp; Emission Spectra</h3>
+            <p data-i18n="sim.flametest.desc">Hold a loop of metal salt in a Bunsen flame and identify the metal by its colour. See electrons jump to higher energy levels and fall back, emitting photons with E = hc/λ, and read each element&#39;s line spectrum.</p>
+            <div class="x-controls">
+                <span class="mono-label">You control</span>
+                <span class="var-chip formula">metal</span><span class="var-chip formula">λ</span><span class="var-chip formula">E</span>
+            </div>
+            <div class="x-foot">
+                <span class="formula x-formula">E = hf = hc / λ</span>
+                <span class="x-go" aria-hidden="true"><i class="fa-solid fa-arrow-right"></i></span>
+            </div>
+        </div>
+    </a>
+    
+    <a href="calorimetry.html" class="x-card" data-d="chemistry" data-level="Intermediate"
+       data-search="Calorimetry: Specific Heat Thermochemistry Chemistry q = m c ΔT m c T">
+        <div class="x-art is-light">
+            
+
+<svg viewBox="0 0 320 180" role="img" aria-label="A coffee-cup calorimeter with a thermometer and a hot metal sample">
+    <rect width="320" height="180" fill="#ECEDFB"/>
+    <path d="M110 60 L122 160 L198 160 L210 60 Z" fill="#FFFFFF" stroke="#9AA0D6" stroke-width="1.5"/>
+    <path d="M116 86 L124 156 L196 156 L204 86 Z" fill="#6FA8F5" fill-opacity="0.35"/>
+    <rect x="104" y="52" width="112" height="10" rx="3" fill="#DDE1F5" stroke="#9AA0D6"/>
+    <rect x="176" y="18" width="8" height="120" rx="4" fill="#FFFFFF" stroke="#9AA0D6"/><rect x="178" y="70" width="4" height="66" fill="#E03131"/><circle cx="180" cy="140" r="7" fill="#E03131"/>
+    <rect x="136" y="122" width="26" height="22" rx="3" fill="#C9783F"/>
+    <path d="M60 60 q8 -12 0 -24 M72 60 q8 -12 0 -24" fill="none" stroke="#E8590C" stroke-width="2" stroke-linecap="round"/>
+    <text x="240" y="40" font-family="Geist Mono, monospace" font-size="10" fill="#6B7099">q = mcΔT</text>
+</svg>
+
+            <span class="x-badge mono-label">Chemistry</span>
+            <span class="x-level mono-label"><i class="lvl lvl-intermediate" aria-hidden="true"><b></b><b></b><b></b></i><span>Intermediate</span></span>
+        </div>
+        <div class="x-body">
+            <h3>Calorimetry: Specific Heat</h3>
+            <p data-i18n="sim.calorimetry.desc">Drop a hot metal into a coffee-cup calorimeter and watch the temperatures meet. Use q = mcΔT and heat lost = heat gained to find the specific heat of the metal and identify an unknown sample.</p>
+            <div class="x-controls">
+                <span class="mono-label">You control</span>
+                <span class="var-chip formula">m</span><span class="var-chip formula">c</span><span class="var-chip formula">T</span>
+            </div>
+            <div class="x-foot">
+                <span class="formula x-formula">q = m c ΔT</span>
+                <span class="x-go" aria-hidden="true"><i class="fa-solid fa-arrow-right"></i></span>
+            </div>
+        </div>
+    </a>
+    
+    <a href="rates.html" class="x-card" data-d="chemistry" data-level="Foundation"
+       data-search="Reaction Rates &amp; Collision Theory Kinetics Chemistry rate ∝ collisions with E ≥ Ea T c Ea cat">
+        <div class="x-art is-light">
+            
+
+<svg viewBox="0 0 320 180" role="img" aria-label="Particles colliding over an energy hill">
+    <defs>
+    <radialGradient id="a-rates-blue" cx="35%" cy="30%" r="70%">
+        <stop offset="0" stop-color="#A9B3FF"/><stop offset="0.45" stop-color="#4656F2"/><stop offset="1" stop-color="#1F2AA8"/>
+    </radialGradient>
+    <radialGradient id="a-rates-white" cx="35%" cy="30%" r="70%">
+        <stop offset="0" stop-color="#FFFFFF"/><stop offset="0.6" stop-color="#E4E7F7"/><stop offset="1" stop-color="#A8AECF"/>
+    </radialGradient>
+    <radialGradient id="a-rates-dark" cx="35%" cy="30%" r="70%">
+        <stop offset="0" stop-color="#8E92A8"/><stop offset="0.5" stop-color="#3A3D52"/><stop offset="1" stop-color="#14151F"/>
+    </radialGradient>
+</defs>
+    <rect width="320" height="180" fill="#ECEDFB"/>
+    <path d="M20 140 L80 140 C 120 140, 130 40, 160 40 C 190 40, 200 120, 240 120 L300 120" fill="none" stroke="#3B4CF0" stroke-width="2.5"/>
+    <path d="M80 140 C 115 140, 130 80, 160 80 C 190 80, 200 120, 240 120" fill="none" stroke="#9AA0D6" stroke-width="2" stroke-dasharray="5 4"/>
+    <line x1="160" y1="40" x2="160" y2="140" stroke="#9AA0D6" stroke-dasharray="3 3"/>
+    <text x="166" y="96" font-family="Geist Mono, monospace" font-size="10" fill="#6B7099">Ea</text>
+    <circle cx="44" cy="120" r="9" fill="url(#a-rates-blue)"/><circle cx="64" cy="124" r="9" fill="url(#a-rates-white)"/>
+    <circle cx="262" cy="102" r="9" fill="url(#a-rates-blue)"/><circle cx="276" cy="102" r="9" fill="url(#a-rates-dark)"/>
+    <text x="300" y="30" font-family="Geist Mono, monospace" font-size="10" fill="#6B7099" text-anchor="end">A + B → AB</text>
+</svg>
+
+            <span class="x-badge mono-label">Chemistry</span>
+            <span class="x-level mono-label"><i class="lvl lvl-foundation" aria-hidden="true"><b></b><b></b><b></b></i><span>Foundation</span></span>
+        </div>
+        <div class="x-body">
+            <h3>Reaction Rates &amp; Collision Theory</h3>
+            <p data-i18n="sim.rates.desc">Watch reactant particles collide: only collisions with at least the activation energy react. Change the temperature, the concentration and add a catalyst, and see why the rate changes on the Maxwell–Boltzmann curve.</p>
+            <div class="x-controls">
+                <span class="mono-label">You control</span>
+                <span class="var-chip formula">T</span><span class="var-chip formula">c</span><span class="var-chip formula">Ea</span><span class="var-chip formula">cat</span>
+            </div>
+            <div class="x-foot">
+                <span class="formula x-formula">rate ∝ collisions with E ≥ Ea</span>
+                <span class="x-go" aria-hidden="true"><i class="fa-solid fa-arrow-right"></i></span>
+            </div>
+        </div>
+    </a>
+    
+    <a href="equilibrium.html" class="x-card" data-d="chemistry" data-level="Intermediate"
+       data-search="Chemical Equilibrium &amp; Le Chatelier Equilibrium Chemistry Kc = [NO₂]² / [N₂O₄] T V n">
+        <div class="x-art is-light">
+            
+
+<svg viewBox="0 0 320 180" role="img" aria-label="A sealed syringe of brown nitrogen dioxide">
+    <defs>
+    <radialGradient id="a-equilibrium-blue" cx="35%" cy="30%" r="70%">
+        <stop offset="0" stop-color="#A9B3FF"/><stop offset="0.45" stop-color="#4656F2"/><stop offset="1" stop-color="#1F2AA8"/>
+    </radialGradient>
+    <radialGradient id="a-equilibrium-white" cx="35%" cy="30%" r="70%">
+        <stop offset="0" stop-color="#FFFFFF"/><stop offset="0.6" stop-color="#E4E7F7"/><stop offset="1" stop-color="#A8AECF"/>
+    </radialGradient>
+    <radialGradient id="a-equilibrium-dark" cx="35%" cy="30%" r="70%">
+        <stop offset="0" stop-color="#8E92A8"/><stop offset="0.5" stop-color="#3A3D52"/><stop offset="1" stop-color="#14151F"/>
+    </radialGradient>
+</defs>
+    <defs><linearGradient id="a-equilibrium-gas" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#C8692E" stop-opacity="0.75"/><stop offset="1" stop-color="#E9A46A" stop-opacity="0.35"/></linearGradient></defs>
+    <rect width="320" height="180" fill="#ECEDFB"/>
+    <rect x="50" y="62" width="190" height="60" rx="8" fill="url(#a-equilibrium-gas)" stroke="#9AA0D6" stroke-width="1.5"/>
+    <rect x="196" y="58" width="10" height="68" fill="#9AA0D6"/><rect x="206" y="88" width="80" height="8" fill="#B4B9E6"/><rect x="284" y="70" width="10" height="44" rx="3" fill="#9AA0D6"/>
+    <g><circle cx="86" cy="84" r="6" fill="url(#a-equilibrium-blue)"/><circle cx="96" cy="78" r="5" fill="#E03131"/><circle cx="96" cy="90" r="5" fill="#E03131"/></g>
+    <g><circle cx="140" cy="100" r="6" fill="url(#a-equilibrium-blue)"/><circle cx="150" cy="94" r="5" fill="#E03131"/><circle cx="150" cy="106" r="5" fill="#E03131"/><circle cx="160" cy="100" r="6" fill="url(#a-equilibrium-blue)"/><circle cx="170" cy="94" r="5" fill="#E03131"/><circle cx="170" cy="106" r="5" fill="#E03131"/></g>
+    <text x="160" y="150" font-family="Geist Mono, monospace" font-size="11" fill="#6B7099" text-anchor="middle">N₂O₄ ⇌ 2NO₂</text>
+</svg>
+
+            <span class="x-badge mono-label">Chemistry</span>
+            <span class="x-level mono-label"><i class="lvl lvl-intermediate" aria-hidden="true"><b></b><b></b><b></b></i><span>Intermediate</span></span>
+        </div>
+        <div class="x-body">
+            <h3>Chemical Equilibrium &amp; Le Chatelier</h3>
+            <p data-i18n="sim.equilibrium.desc">Disturb the brown NO₂ ⇌ colourless N₂O₄ equilibrium by heating, cooling, compressing or adding gas, and watch it shift. Compare Q with K and see the forward and reverse rates become equal again.</p>
+            <div class="x-controls">
+                <span class="mono-label">You control</span>
+                <span class="var-chip formula">T</span><span class="var-chip formula">V</span><span class="var-chip formula">n</span>
+            </div>
+            <div class="x-foot">
+                <span class="formula x-formula">Kc = [NO₂]² / [N₂O₄]</span>
+                <span class="x-go" aria-hidden="true"><i class="fa-solid fa-arrow-right"></i></span>
+            </div>
+        </div>
+    </a>
+    
+    <a href="galvanic.html" class="x-card" data-d="chemistry" data-level="Advanced"
+       data-search="Galvanic Cell Electrochemistry Chemistry E°cell = E°cathode − E°anode E° c t">
+        <div class="x-art is-light">
+            
+
+<svg viewBox="0 0 320 180" role="img" aria-label="A zinc and copper galvanic cell with a salt bridge">
+    <rect width="320" height="180" fill="#ECEDFB"/>
+    <path d="M60 80 L60 160 Q60 168 68 168 L132 168 Q140 168 140 160 L140 80" fill="#F4F5FF" stroke="#9AA0D6" stroke-width="1.5"/>
+    <path d="M180 80 L180 160 Q180 168 188 168 L252 168 Q260 168 260 160 L260 80" fill="#F4F5FF" stroke="#9AA0D6" stroke-width="1.5"/>
+    <rect x="62" y="104" width="76" height="62" fill="#DDE1F5"/><rect x="182" y="104" width="76" height="62" fill="#6FA8F5" fill-opacity="0.55"/>
+    <rect x="94" y="56" width="12" height="96" fill="#8C93A8"/><rect x="214" y="56" width="12" height="96" fill="#C9783F"/>
+    <path d="M118 112 L118 74 Q118 66 126 66 L194 66 Q202 66 202 74 L202 112" fill="none" stroke="#B4B9E6" stroke-width="12"/>
+    <path d="M100 56 L100 30 L220 30 L220 56" fill="none" stroke="#3B4CF0" stroke-width="2"/>
+    <circle cx="160" cy="30" r="13" fill="#FFFFFF" stroke="#3B4CF0" stroke-width="2"/><text x="160" y="34" font-family="Geist Mono, monospace" font-size="10" fill="#3B4CF0" text-anchor="middle">V</text>
+    <text x="100" y="20" font-family="Geist Mono, monospace" font-size="10" fill="#6B7099" text-anchor="middle">Zn</text>
+    <text x="220" y="20" font-family="Geist Mono, monospace" font-size="10" fill="#6B7099" text-anchor="middle">Cu</text>
+</svg>
+
+            <span class="x-badge mono-label">Chemistry</span>
+            <span class="x-level mono-label"><i class="lvl lvl-advanced" aria-hidden="true"><b></b><b></b><b></b></i><span>Advanced</span></span>
+        </div>
+        <div class="x-body">
+            <h3>Galvanic Cell</h3>
+            <p data-i18n="sim.galvanic.desc">Build a cell from two metals in their salt solutions, joined by a salt bridge. Watch electrons flow from anode to cathode, the anode dissolve and the cathode plate, and calculate E°cell from standard reduction potentials.</p>
+            <div class="x-controls">
+                <span class="mono-label">You control</span>
+                <span class="var-chip formula">E°</span><span class="var-chip formula">c</span><span class="var-chip formula">t</span>
+            </div>
+            <div class="x-foot">
+                <span class="formula x-formula">E°cell = E°cathode − E°anode</span>
+                <span class="x-go" aria-hidden="true"><i class="fa-solid fa-arrow-right"></i></span>
+            </div>
+        </div>
+    </a>
+    
+</main>
+<p class="c-none" id="labNone" hidden>No experiment matches your search.</p>
+
+
+    
+
+    
+<footer class="c-footer">
+    <span class="mono-label">© 2026 VX Simulator · Yaman and Mohammad STEM Project</span>
+    <span class="mono-label">Simulated, not animated.</span>
+</footer>
+
+
+    
+
+    <script src="static/js/script.js"></script>
+    
+    <script src="static/js/i18n.js"></script>
+    
+    
+    <script src="static/js/catalog.js"></script>
+
+    
+</body>
+</html>
